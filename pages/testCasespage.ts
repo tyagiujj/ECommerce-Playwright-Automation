@@ -1,9 +1,9 @@
 import{ Page , Locator } from '@playwright/test';
 
 export class TestCasesPage{
-    private page : Page;
-    private testCasesLink : Locator;
-    private  testCasesText : Locator;
+    private readonly page : Page;
+    private readonly testCasesLink : Locator;
+    private readonly testCasesText : Locator;
 
     constructor(page : Page){
         this.page = page;

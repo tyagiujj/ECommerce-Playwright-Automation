@@ -4,7 +4,7 @@ Every concept used in this framework, explained in detail: **what it is**, **why
 
 This file grows every day together with [FRAMEWORK_JOURNEY.md](FRAMEWORK_JOURNEY.md) (the daily log). The journey says *what happened when*; this file says *what each concept means and how to explain it*.
 
-> **Last updated:** 2026-10-31 (Day 5)
+> **Last updated:** 2026-12-27 (Day 6)
 
 ---
 
@@ -29,7 +29,9 @@ This file grows every day together with [FRAMEWORK_JOURNEY.md](FRAMEWORK_JOURNEY
 17. [Git: feature branch workflow and Pull Requests](#17-git-feature-branch-workflow-and-pull-requests)
 18. [Refactoring principles](#18-refactoring-principles)
 19. [`baseURL` and relative URLs](#19-baseurl-and-relative-urls)
-20. [Quick revision table](#20-quick-revision-table)
+20. [`readonly` locators in page objects](#20-readonly-locators-in-page-objects)
+21. [Actionability checks, `force: true` and false positives](#21-actionability-checks-force-true-and-false-positives)
+22. [Quick revision table](#22-quick-revision-table)
 
 ---
 
@@ -40,7 +42,7 @@ This file grows every day together with [FRAMEWORK_JOURNEY.md](FRAMEWORK_JOURNEY
 **A (2-minute answer):**
 > It is a UI automation framework for an e-commerce site, built with **Playwright Test** and **TypeScript** in strict mode, using the **Page Object Model**.
 >
-> - **`pages/`** holds one class per page. Each class owns its locators and actions, so tests read like business steps and a locator change is fixed in one place.
+> - **`pages/`** holds one class per page. Each class owns its locators (`private readonly`, set once in the constructor) and actions, so tests read like business steps and a locator change is fixed in one place. Page objects use real user actions only: no `force: true`, no `dispatchEvent`, no fallbacks that hide a broken feature.
 > - **`fixtures/baseTest.ts`** extends Playwright's `test` with custom fixtures. It overrides the browser `context` to block third-party ad requests that made CI flaky, and it creates every page object and the config object, so tests just ask for `homePage`, `cartPage` or `testConfig` in their signature. No test creates objects itself.
 > - **Configuration** comes from environment variables: a `.env` file locally, GitHub Secrets and Variables in CI. `BASE_URL` is Playwright's `baseURL`, so tests only use relative paths like `page.goto('/')`; credentials reach tests through a `testConfig` fixture. A missing variable stops the run at once with a clear message.
 > - **`tests/`** has 26 end-to-end scenarios: registration, login, cart, checkout, invoice download and more. Test data such as sign-up emails is generated with Faker plus a timestamp, so it is unique on a shared environment.
@@ -621,6 +623,9 @@ A: Merge keeps history as it happened and adds a merge commit. Rebase replays yo
 | **Remove dead code, keep its side effects** | Before deleting a line, check what else it did | Deleted `TestConfig.appUrl` but moved its `requireEnv('BASE_URL')` check to `playwright.config.ts` |
 | **Types are not logic** | A passing type check does not prove the code is right | `goto('/')` instead of `goto('/products')` compiled fine; tests catch that |
 | **Fix at the source** | Remove the cause, not the symptom | Blocked ads instead of closing them; fixed waits instead of raising timeouts |
+| **Make invalid states impossible** | Let the compiler forbid mistakes | `private readonly` locators cannot be reassigned |
+| **A test must be able to fail** | If breaking the feature keeps the test green, it is a false positive | Removed `force: true`, `dispatchEvent`, `.catch(() => {})` and URL fallbacks from page objects |
+| **Delete dead code** | Code that no longer has a job is still a risk | Removed `CloseAdIfVisible()` after the ad-blocking fixture made it useless |
 
 **Q: How do you refactor a large test suite safely?**
 A: In small steps with a check after each one. Make the new mechanism backward-compatible (old tests keep working), migrate one file and run it, then migrate the rest, ideally with a script so every file gets the same change. Run the type check and the full suite at the end, and compare results with the run before the change.
@@ -677,7 +682,143 @@ A: Duplication: every URL had to be built and stored, and tests had to read them
 
 ---
 
-## 20. Quick revision table
+## 20. `readonly` locators in page objects
+
+### What it is
+```ts
+export class HomePage {
+    private readonly page: Page;
+    private readonly signupLoginButton: Locator;
+
+    constructor(page: Page) {
+        this.page = page;                                                   // ✅ assigned once, in the constructor
+        this.signupLoginButton = page.getByRole('link', { name: 'Signup / Login' });
+    }
+
+    async resetButton() {
+        this.signupLoginButton = this.page.locator('#other');               // ❌ TS2540: read-only property
+    }
+}
+```
+- **`readonly`**: the field can be assigned only where it is declared or in the constructor. Any later assignment is a compile-time error.
+- **`private`**: only code inside this class can use the field. Tests cannot reach the locator directly; they call the page object's methods.
+- **`private readonly`** together: hidden from outside **and** fixed after construction. This is the standard way to declare locators.
+
+### Why we did it (Day 6)
+- Five of eight page objects used only `private`, three already used `private readonly`: the framework was inconsistent.
+- Without `readonly`, a method could overwrite a locator by mistake and the test would act on the wrong element with no error.
+- 68 fields in 5 files were changed (`homepage.ts`, `registrationpage.ts`, `contactUsformpage.ts`, `loginpage.ts`, `testCasespage.ts`).
+
+### Benefits
+1. **Safety at compile time:** `npm run typecheck` catches a reassignment before any test runs.
+2. **Clear intent:** a reader knows locators never change for the life of the object.
+3. **Zero runtime cost:** `readonly` exists only in TypeScript and is removed when the code is compiled.
+4. **Consistency:** every page object now follows the same rule.
+
+### Concepts
+- **Compile time vs runtime:** `readonly`, `private` and types are checked by the TypeScript compiler, then removed. They cannot change how a test behaves, which is why a clean type check was enough to verify this change.
+- **A locator is lazy:** `page.locator('#btn')` does not search the page when it is created; it searches every time an action or assertion uses it. So a locator created once in the constructor is always fresh, and there is no reason to ever reassign it.
+- **`readonly` is shallow:** it stops the field from pointing to a new object, but it does not freeze the object itself. For locators that is exactly what we need.
+
+### Interview questions
+
+**Q: Why do you declare locators as `private readonly`?**
+A: `private` keeps them inside the page object, so tests use methods like `clickLogin()` instead of raw locators, and a locator change is fixed in one place. `readonly` means they are set once in the constructor and can never be overwritten by mistake. If someone tries, the type check fails before any test runs.
+
+**Q: What is the difference between `readonly` and `const`?**
+A: `const` is for variables, `readonly` is for class properties. Both stop reassignment. A `readonly` property can still be assigned once inside the constructor, because that is where the object is set up.
+
+**Q: Does `readonly` make the locator immutable?**
+A: It makes the reference fixed: the field always points to the same Locator object. It does not deep-freeze the object. That is fine for locators, because a Locator does not store page state; it re-queries the page every time it is used.
+
+**Q: If locators are lazy, why build them in the constructor at all?**
+A: Creating a locator is cheap and does not touch the page. Defining all of them in one place makes the page object easy to read and to update when the UI changes.
+
+**Q: You changed 68 lines. How did you prove nothing broke?**
+A: `readonly` is a compile-time feature only, so a clean `npm run typecheck` proves no code reassigns a locator, and the runtime behaviour cannot change. We still ran the full suite afterwards as part of the day's other change.
+
+---
+
+## 21. Actionability checks, `force: true` and false positives
+
+### What it is
+Before an action such as `click()`, Playwright waits until the element is:
+
+| Check | Meaning |
+|---|---|
+| Attached | It is in the DOM |
+| Visible | It has a size and is not hidden by CSS |
+| Stable | It is not moving (animation finished) |
+| Receives events | Nothing else (ad, popup, overlay) is on top of it |
+| Enabled | It is not disabled |
+
+Ways to **skip** these checks:
+```ts
+await locator.click({ force: true });      // clicks without the checks
+await locator.dispatchEvent('click');      // fires the DOM event directly, no checks and no real mouse
+```
+
+### What we found and fixed (Day 6)
+**Scroll-up arrow** (`pages/homepage.ts`):
+```ts
+// Before: could never fail
+await this.scrollUpButton.click({ force: true });
+await this.page.evaluate(() => window.scrollTo(0, 0));     // scrolled to the top by itself
+await this.page.waitForFunction(() => window.scrollY === 0);
+
+// After: fails if the arrow does not work
+await this.scrollUpButton.click();
+await this.page.waitForFunction(() => window.scrollY === 0);
+```
+
+**Category menu** (`pages/Categorypage.ts`):
+```ts
+// Before: a broken menu still passed
+await this.womenCategory.dispatchEvent('click');
+await this.dressCategory.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
+if (await this.dressCategory.isVisible()) await this.dressCategory.click();
+else await this.page.goto('/category_products/1');          // fallback hid the bug
+
+// After
+await this.womenCategory.click();
+await this.dressCategory.click();
+await this.page.waitForURL('**/category_products/1');
+```
+Also deleted `CloseAdIfVisible()`: it clicked an ad's Close button with `force: true`, but the ad-blocking fixture already stops those ads, so it was dead code.
+
+### Concepts
+- **False positive:** the test passes although the feature is broken. Worse than a flaky test, because it gives false confidence and lets the bug reach users.
+- **Patterns that create false positives:** `force: true`, `dispatchEvent`, `.catch(() => {})` (swallows the error), "if the click failed, go to the URL directly" fallbacks, and JavaScript that does the user's job (`window.scrollTo` after clicking a scroll button).
+- **The mutation question:** "If I break this feature, will this test fail?" If not, the test is not testing it. (Mutation testing automates exactly this idea.)
+- **Fix the wait, not the click:** when a click is flaky, find what it is waiting for (element visible, animation finished, page loaded) and wait for that. `force: true` removes the symptom and keeps the bug.
+- **When `force: true` is acceptable:** rarely, when the element is intentionally covered but a real user can still click it (for example a styled checkbox over a hidden `<input>`). Add a comment saying why.
+
+### Interview questions
+
+**Q: What are actionability checks in Playwright?**
+A: Before an action, Playwright waits until the element is attached, visible, stable, enabled and not covered by another element. That is what auto-waiting means for actions: it removes most timing problems without manual waits.
+
+**Q: When would you use `force: true`?**
+A: Almost never. It skips the actionability checks, so the test can click something a real user could not. I use it only when an element is intentionally hidden or covered but still clickable for a user, and I add a comment explaining why. In our framework we had it on a scroll-up arrow, and the real fix was to let Playwright wait for the arrow to appear.
+
+**Q: What is a false positive in test automation? Give an example.**
+A: A test that passes when the feature is broken. Our scroll-up test clicked the arrow with `force: true` and then scrolled the page to the top with JavaScript. Even if the arrow did nothing, the page reached the top and the test passed. We removed the JavaScript scroll and the force, so now only the arrow can make it pass.
+
+**Q: Your test is flaky because a click sometimes fails. What do you do?**
+A: Find out why from the trace: is the element not visible yet, still animating, covered by an overlay, or is the page not loaded? Then wait for that real condition, for example `waitForURL`, a web-first assertion, or blocking the overlay at its source like we did with ads. I do not add `force: true`, a fixed `waitForTimeout`, or a try/catch, because those hide the problem.
+
+**Q: What is wrong with `.catch(() => {})` in a test?**
+A: It swallows the error. The step can fail and the test continues as if nothing happened, so the real failure shows up later in a confusing place, or not at all. If a step is truly optional, make that explicit with a condition and a comment; otherwise let it fail.
+
+**Q: `dispatchEvent('click')` vs `click()`?**
+A: `click()` behaves like a user: it scrolls the element into view, waits for actionability, and sends real mouse events at the element's position. `dispatchEvent('click')` just fires the DOM event on the element, even if it is hidden or covered. It is useful in rare cases, but in a UI test it can pass when a user would be blocked.
+
+**Q: How do you know a test really tests the feature?**
+A: I ask "if I break the feature, does the test fail?" and sometimes try it: comment out the handler, change a locator, or point at a wrong value, and watch the test go red. A test that stays green is a false positive.
+
+---
+
+## 22. Quick revision table
 
 | Concept | One-line answer |
 |---------|-----------------|
@@ -717,3 +858,12 @@ A: Duplication: every URL had to be built and stored, and tests had to read them
 | Relative `toHaveURL` | `toHaveURL('/login')` is resolved against `baseURL` |
 | `async ({}, use)` | Fixture with no dependencies |
 | `TS2304: Cannot find name` | A variable is used but never declared or received |
+| `private readonly` | Hidden from outside, assigned once in the constructor |
+| `readonly` vs `const` | Class property vs variable; both stop reassignment |
+| Compile time vs runtime | `readonly`/types are checked by `tsc`, then removed |
+| Actionability checks | Attached, visible, stable, receives events, enabled |
+| `force: true` | Skips actionability checks; almost never use it |
+| `dispatchEvent('click')` | Fires the DOM event, no checks, no real mouse |
+| False positive | Test passes while the feature is broken |
+| `.catch(() => {})` | Swallows errors; hides failures |
+| Mutation question | "If I break the feature, will the test fail?" |

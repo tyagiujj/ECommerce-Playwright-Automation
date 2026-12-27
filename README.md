@@ -6,7 +6,7 @@ A UI automation framework built with **Playwright**, **TypeScript** and the **Pa
 
 The framework is being hardened step by step towards industry standards: environment-based configuration, custom fixtures, CI with GitHub Secrets, and stable, non-flaky tests. Every change is logged with its reason in [FRAMEWORK_JOURNEY.md](FRAMEWORK_JOURNEY.md), and every concept is explained with interview questions in [INTERVIEW_PREP.md](INTERVIEW_PREP.md).
 
-> **Last updated:** 2026-10-31 · **CI status (main):** ✅ green (26 passed, 0 flaky, 0 failed, 2.1 min) · **Local, branch `feature/baseurl-config-fixture`:** 26 passed, 0 retries
+> **Last updated:** 2026-12-27 · **CI status (main):** ✅ green (26 passed, 1.9 min, commit 8308904) · **Local, branch `feature/page-object-cleanup`:** 25 passed, 1 known flaky (`SearchProductsAndVerifyCartAfterLogin`, passes 5 of 5 when run alone), 0 retries
 
 ---
 
@@ -143,7 +143,7 @@ See [COMMANDS.md](COMMANDS.md) for every command with an explanation.
 # 🏗 Framework Design
 
 ### Page Object Model
-Each page class holds its locators and actions, so tests read like business steps and a locator change is fixed in one place.
+Each page class holds its locators and actions, so tests read like business steps and a locator change is fixed in one place. Locators are `private readonly`: set once in the constructor, never reassigned, and not reachable from tests.
 
 ### Custom fixtures
 All tests import `test` and `expect` from `@fixtures/baseTest` instead of `@playwright/test`. The file does two things:
@@ -175,6 +175,7 @@ Values come from `process.env` through `requireEnv()` (in `config/testconfig.ts`
 - Locators based on the site's own structure (`#empty_cart p`) instead of long exact text.
 - Unique sign-up emails (`<username>.<timestamp>@example.com`) on this shared public site.
 - `test.slow()` only for long end-to-end flows (full sign-up), so short tests keep the 30 s timeout.
+- Real user actions only: no `force: true`, no `dispatchEvent`, no empty `catch`, no "open the URL if the click failed" fallbacks. Playwright's actionability checks must pass, so a broken feature makes the test fail instead of hiding it.
 
 ---
 
@@ -245,7 +246,7 @@ To run CI in your own fork, add under **Settings → Secrets and variables → A
 |---|------|--------|
 | 1 | Foundation: `tsconfig.json`, path aliases, npm scripts, `.env`, CI with GitHub Secrets | ✅ Done |
 | 2 | Custom fixtures: ad blocking, page objects and config injected into tests, `baseURL` | ✅ Done |
-| 3 | Page Object cleanup: naming conventions, `readonly` locators, no `force: true` | ⬜ |
+| 3 | Page Object cleanup: naming conventions, `readonly` locators, no `force: true` | 🟡 In progress (`readonly`, no `force: true` done) |
 | 4 | Reusable business flows (register user) and API-based setup | ⬜ |
 | 5 | Remove hard waits (`waitForTimeout`) and use web-first assertions | ⬜ |
 | 6 | Test data management: data files, typed models, builders | ⬜ |
@@ -261,6 +262,15 @@ Details, reasons and lessons for each step: [FRAMEWORK_JOURNEY.md](FRAMEWORK_JOU
 ---
 
 # 📝 Recent Updates
+
+### 2026-12-27 (Day 6)
+- All page object locators are now `private readonly` (68 fields in 5 files), so they cannot be reassigned by mistake.
+- Removed `force: true` and other workarounds that let tests pass while the feature was broken (false positives):
+  - Scroll-up test: no more `force: true` click followed by a JavaScript scroll to the top. Now only the arrow button can scroll the page up.
+  - Category menu: `dispatchEvent('click')`, a swallowed error (`.catch(() => {})`) and a "go to the URL if the menu did not open" fallback replaced with real clicks plus `waitForURL`.
+  - Deleted `CloseAdIfVisible()` (dead code since the ad-blocking fixture).
+- `allure-playwright` 3.14 and Playwright 1.64.1; run `npx playwright install` after updating.
+- Day 5 CI result recorded: 26 passed in 1.9 min.
 
 ### 2026-10-31 (Day 5)
 - `baseURL` in `playwright.config.ts` (read with `requireEnv('BASE_URL')`): tests open the site with `page.goto('/')` and assert with relative URLs such as `toHaveURL('/login')`.

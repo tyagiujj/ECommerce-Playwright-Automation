@@ -2,17 +2,17 @@ import { Page, Locator } from '@playwright/test';
 
 export class ContactUsPage {
 
-    private page: Page;
-    private contactUsLink: Locator;
-    private getInTouchText: Locator;
-    private nameInputField: Locator;
-    private emailInputField: Locator;
-    private subjectInputField: Locator;
-    private messageInputField: Locator;
-    private uploadfile: Locator;
-    private submitButton: Locator;
-    private successMessage: Locator;
-    private homePageButton: Locator;
+    private readonly page: Page;
+    private readonly contactUsLink: Locator;
+    private readonly getInTouchText: Locator;
+    private readonly nameInputField: Locator;
+    private readonly emailInputField: Locator;
+    private readonly subjectInputField: Locator;
+    private readonly messageInputField: Locator;
+    private readonly uploadfile: Locator;
+    private readonly submitButton: Locator;
+    private readonly successMessage: Locator;
+    private readonly homePageButton: Locator;
 
     constructor(page: Page) {
 
