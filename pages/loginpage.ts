@@ -1,12 +1,12 @@
 import { Page, Locator } from "@playwright/test";
 
 export class LoginPage {
-    private page: Page;
-    private loggedinaUsernameText: Locator;
-    private deleteAccountButton: Locator;
-    private accountDeletedMessage: Locator;
-    private YouremailorpasswordisincorrectText: Locator;
-    private LogoutButton: Locator;
+    private readonly page: Page;
+    private readonly loggedinaUsernameText: Locator;
+    private readonly deleteAccountButton: Locator;
+    private readonly accountDeletedMessage: Locator;
+    private readonly YouremailorpasswordisincorrectText: Locator;
+    private readonly LogoutButton: Locator;
 
     constructor(page: Page) {
         this.page = page;

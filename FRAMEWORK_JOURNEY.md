@@ -11,7 +11,7 @@ Each day records **what** changed, **why** it matters in real projects, and **wh
 |---|------|--------|
 | 1 | Foundation: environment config (`.env`), no hard-coded secrets, npm scripts, `tsconfig.json` | ✅ Done (tsconfig, aliases, npm scripts, `.env`, CI with GitHub Secrets) |
 | 2 | Custom fixtures: inject page objects into tests (remove repeated `beforeEach` setup) | ✅ Done (ad-blocking fixture, page-object fixtures, `testConfig` fixture, `baseURL`) |
-| 3 | Page Object cleanup: naming conventions, `readonly` locators, no `async` getters for locators | ⬜ |
+| 3 | Page Object cleanup: naming conventions, `readonly` locators, no `async` getters for locators, no `force: true` | 🟡 In progress (`readonly` locators and no `force: true`/workarounds done; naming and `async` getters next) |
 | 4 | Reusable business flows (e.g. register user), plus API-based setup for speed | ⬜ |
 | 5 | Remove hard waits (`waitForTimeout`) and use web-first assertions | ⬜ |
 | 6 | Test data management: JSON/data files, typed models, faker builders | ⬜ |
@@ -560,9 +560,202 @@ test("Verify the logout functionality", async ({ page, homePage, loginPage, test
 - Delete leftovers too: when I removed lines, the empty lines stayed behind; a clean diff is part of a good change.
 - The path in `goto()` must match where the method wants to go; copy the path, do not guess it.
 
+### CI result (run 41189592692, commit 8308904)
+- ✅ **Green: 26 passed in 1.9 min.**
+- Merged locally with a fast-forward merge and pushed `main` (again no PR).
+
 ### Step 2 is done ✅
 Ad-blocking `context`, 9 page-object fixtures, `testConfig` fixture, `baseURL`. Tests now contain only test steps.
 
 ### Next
 - Commit, push, and merge through the first real Pull Request (`gh pr create`, `gh pr checks --watch`, `gh pr merge`).
 - Step 3: Page Object cleanup (naming conventions such as `ClickOnLoginButton` vs `clickOnSignupLoginButton`, `readonly` locators, no `async` getters for locators, no `force: true`).
+
+---
+
+## Day 6: 2026-12-27, `readonly` locators + no `force: true` (Step 3, Parts 3.1 and 3.2)
+
+Branch: `feature/page-object-cleanup`. First session after a two-month break, so it started with a full revision of Steps 1 and 2.
+
+### Opening quiz (Day 5 recall)
+I did not remember the answers after the break, so Claude answered and explained them:
+
+| Question | Answer |
+|---|---|
+| What does `await use(obj)` do? | Hands the object to the test and waits while the test runs. Code before `use()` = setup, code after = teardown |
+| Why `context.route`, not `page.route`? | `context.route` covers **every tab and popup** in the browser session; `page.route` covers one tab. Ads can open in popups and iframes |
+| `baseURL = https://site.com/app/`: `goto('/login')` vs `goto('login')` | `/login` → `https://site.com/login` (from the domain root); `login` → `https://site.com/app/login` (relative to the folder) |
+| Do two tests that ask for `homePage` share one object? | No. The fixture function runs again for every test, so each test gets its own `new HomePage(page)`. That keeps tests isolated |
+
+Gap to revisit next session: say all four answers in my own words.
+
+---
+
+### Part 3.1: `readonly` locators
+
+**Problem (before)**
+Three page objects (`Categorypage.ts`, `cartAndCheckOutpage.ts`, `productpage.ts`) already used `private readonly`, the other five used only `private`:
+```ts
+export class HomePage {
+    private page: Page;
+    private signupLoginButton: Locator;
+    // ...
+```
+Any method could overwrite a locator by mistake (`this.signupLoginButton = ...`), and the test would then click the wrong element with no error.
+
+**What changed**
+| File | Fields made `readonly` |
+|---|---|
+| `pages/homepage.ts` | 21 |
+| `pages/registrationpage.ts` | 27 |
+| `pages/contactUsformpage.ts` | 11 |
+| `pages/loginpage.ts` | 6 |
+| `pages/testCasespage.ts` | 3 (also removed a double space after `private`) |
+
+Now every field in `pages/` is declared like this:
+```ts
+private readonly page: Page;
+private readonly signupLoginButton: Locator;
+```
+
+Who did what: **I made all 68 lines of changes in the 5 files myself.**
+
+**Concept: `readonly`**
+- A `readonly` field can be assigned only once: where it is declared or inside the constructor.
+- Assigning it anywhere else is a **compile-time error**:
+  ```ts
+  constructor(page: Page) {
+      this.button = page.locator('#btn');      // ✅ allowed in the constructor
+  }
+  async something() {
+      this.button = this.page.locator('#x');   // ❌ error TS2540: Cannot assign to 'button' because it is a read-only property
+  }
+  ```
+- `private` = only this class can use the field. `readonly` = nobody can replace it after the constructor. `private readonly` = both, the standard way to declare locators in a page object.
+
+**Why it matters / benefits**
+1. **Safety:** an accidental reassignment is caught by `npm run typecheck`, before any test runs.
+2. **Clear intent:** a reader knows at once that locators are fixed for the life of the object.
+3. **Industry standard:** `private readonly` locators are the usual answer to "what are page object best practices?".
+
+**Why no test run was needed for this part:** `readonly` exists only in TypeScript. It is removed when the code is compiled, so runtime behaviour cannot change. A clean type check proves that no code reassigns a locator.
+
+---
+
+### Part 3.2: no `force: true` and no workarounds that hide bugs
+
+**Problem 1: the scroll-up test could never fail** (`pages/homepage.ts`)
+```ts
+// Before
+async ClickScrollUpButton(): Promise<void> {
+    await this.scrollUpButton.click({ force: true });           // skips every actionability check
+    await this.page.evaluate(() => window.scrollTo(0, 0));      // scrolls to the top with JavaScript
+    await this.page.waitForFunction(() => window.scrollY === 0);
+}
+```
+- `force: true` clicked the arrow even when it was not visible yet. That is why this test was flaky on Day 3 (`Element is not visible`).
+- The second line scrolled the page to the top **by itself**. Even if the arrow button were completely broken, the page would reach the top and the test would pass. The test is called "Scroll Up **Using Arrow Button**", but it never proved that the arrow works.
+
+```ts
+// After
+async ClickScrollUpButton(): Promise<void> {
+    await this.scrollUpButton.click();                           // waits until the arrow is visible and stable
+    await this.page.waitForFunction(() => window.scrollY === 0); // proves the ARROW scrolled the page up
+}
+```
+
+**Problem 2: the category menu could be broken and the test would still pass** (`pages/Categorypage.ts`)
+```ts
+// Before
+async ClickOnWomenCategory(){
+    await this.womenCategory.scrollIntoViewIfNeeded();
+    await this.womenCategory.dispatchEvent('click');      // fires the event directly, no actionability checks
+    await this.dressCategory.waitFor({ state: "visible", timeout: 3000 }).catch(() => {});  // error swallowed
+}
+
+async ClickOnDressCategory(){
+    if (await this.dressCategory.isVisible()) {
+        await this.dressCategory.click();
+    } else {
+        await this.page.goto('/category_products/1');     // menu did not open? just open the URL
+    }
+    await this.CloseAdIfVisible();                        // closed Google ads with force: true
+}
+```
+The same pattern was in `ClickOnMenCategory()` and `ClickOnTshirtsCategory()`.
+
+```ts
+// After
+async ClickOnWomenCategory(){
+    await this.womenCategory.click();
+}
+
+async ClickOnDressCategory(){
+    await this.dressCategory.click();
+    await this.page.waitForURL('**/category_products/1');
+}
+```
+- `dispatchEvent('click')` → `click()`: a real user click with all checks.
+- `.catch(() => {})` removed: if the sub-menu does not open, the test must fail and say so.
+- `if visible → click, else → goto(URL)` removed: the fallback hid a broken menu.
+- `waitForURL(...)` added: the click must really open the category page.
+- `CloseAdIfVisible()` deleted: the ad-blocking fixture (Day 2) already stops Google ads, so this was dead code (it also used `force: true`).
+
+Who did what: Claude made the Part 3.2 changes at my request. I reviewed the before/after.
+
+**Concept: actionability checks**
+Before `click()`, Playwright waits until the element is:
+
+| Check | Meaning |
+|---|---|
+| Attached | It is in the DOM |
+| Visible | It has a size and is not hidden |
+| Stable | It is not moving (animation finished) |
+| Receives events | Nothing else (an ad, a popup) is on top of it |
+| Enabled | It is not disabled |
+
+`click({ force: true })` and `dispatchEvent('click')` **skip these checks**. The click happens even if a real user could not click there.
+
+**Concept: false positive**
+- A false positive is a test that passes although the feature is broken.
+- It is worse than a flaky test: a flaky test at least tells you something is wrong; a false positive gives false confidence and lets the bug reach production.
+- Typical causes we found today: `force: true`, `dispatchEvent`, `.catch(() => {})` that swallows errors, and fallbacks like "if the click did not work, open the URL directly".
+- Quick check for any test: **"If I break this feature, will the test fail?"** If the answer is no, the test is not testing it.
+
+**When is `force: true` acceptable?** Only when you know the element is intentionally covered or hidden in a way a real user would still click (for example a custom checkbox drawn over a hidden `<input>`), and always with a comment explaining why. Never as a quick fix for a flaky click.
+
+**What was kept:** `ScrollToBottom()` and `ScrollToTop()` still use `window.scrollTo(...)`. There, scrolling with JavaScript **is** the test step ("scroll down", "scroll up without the arrow"), so it is not a workaround.
+
+---
+
+### Dependency update: Playwright 1.61.1 → 1.64.1
+- `package.json` had an uncommitted change from before the session: `allure-playwright` `^3.10.2` → `^3.14.0`.
+- `allure-playwright` 3.14 needs `@playwright/test >= 1.62.0`, so npm also moved Playwright to **1.64.1** in `package-lock.json`.
+- A new Playwright version needs its matching browser build. The first test run failed with `Executable doesn't exist ... Please run npx playwright install`. Fixed with `npx playwright install chromium`.
+- CI is not affected: the workflow runs `npx playwright install` on every run.
+- Lesson: one dependency bump can pull in others; read `package-lock.json` in the diff, not just `package.json`.
+
+---
+
+### Verification
+- `npm run typecheck` → no errors (after Part 3.1 and again after Part 3.2).
+- Search over `pages/`, `tests/`, `utils/`, `fixtures/`: no `force: true`, no `dispatchEvent`, no `.catch(() => {})`; every field in `pages/` is `private readonly`.
+- `VerifyScrollUpUsingArrowButtonAndScrollDown` with `--retries=0`, 3 runs: **3 passed** (9.6 s, 6.2 s, 5.3 s).
+- `ViewCategoryProducts` + `ViewAndCartBrandProducts` with `--retries=0`, 3 runs: **2 passed each time**.
+- Full suite with `--retries=0`: **25 passed, 1 failed (4.0 min)**.
+  - Failed: `SearchProductsAndVerifyCartAfterLogin`. It does not use the category page or the scroll-up button.
+  - Run alone 5 times (once + `--repeat-each=4`): **5 of 5 passed**. So it is an existing flaky test, not caused by today's change. The error text was overwritten by the re-run; to be investigated in Step 5.
+- Size (page objects): 6 files changed, 28 lines removed from `Categorypage.ts`; every other change is `private` → `private readonly`.
+
+### What I learned
+- `private readonly` is the standard way to declare locators: compile-time safety, zero runtime cost.
+- A green test is not automatically a useful test. Ask "would this fail if the feature broke?"
+- `force: true`, `dispatchEvent`, empty `catch` and URL fallbacks make tests pass by hiding problems. Remove the workaround and fix the real wait instead.
+- Dead code is a risk: `CloseAdIfVisible()` was no longer needed after the ad-blocking fixture, but it still ran on every category click.
+- After a dependency update, run `npx playwright install` so the browsers match the new version.
+
+### Next
+- Commit, push, and merge through the **first real Pull Request** (`gh pr create`, `gh pr checks --watch`, `gh pr merge`).
+- Step 3 continues: consistent method names (`clickOnSignupLoginButton` vs `ClickOnLoginButton` → one style), and remove `async` getters that only return a locator (`async GetTestCasesLink() { return this.testCasesLink; }`).
+- Step 5: investigate the flaky `SearchProductsAndVerifyCartAfterLogin`.
+- Clean up old branches: local `feature/page-object-fixtures`, `feature/baseurl-config-fixture` and their remote copies.

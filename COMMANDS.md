@@ -86,9 +86,26 @@ npm run typecheck                                  # before committing
 npm run report                                     # after a run
 npx playwright test tests/LogOutUser.spec.ts --retries=0   # one file, no retries (prove a change works)
 npx playwright test --list                         # loads the config: quick check that .env values are present
+npx playwright test ViewCategoryProducts --retries=0 --repeat-each=4   # run one test 4 times: is it really stable, or flaky?
 ```
 
+**`--repeat-each=N`**: runs every selected test N times in one go. Use it after fixing a flaky test (it must pass every time), or to check whether a failure is flaky (passes alone, fails sometimes). Always combine it with `--retries=0`, otherwise a retry can hide a failure.
+
 **Check the "missing variable" message** (Git Bash): `BASE_URL= npx playwright test --list` → `Missing environment variable "BASE_URL"`. An empty value set in the shell wins over `.env`.
+
+---
+
+## Playwright browsers
+
+```
+npx playwright --version                           # which Playwright version is installed
+npx playwright install chromium                    # download the browser build for that version (only Chromium)
+npx playwright install                             # download all browsers (Chromium, Firefox, WebKit)
+```
+
+**When:** after a fresh clone, and **after every Playwright version update**. Each Playwright version needs its own browser build. Without it the run stops with `Executable doesn't exist ... Please run npx playwright install`.
+
+**Example (Day 6):** updating `allure-playwright` to 3.14 also moved Playwright from 1.61.1 to 1.64.1, so the old browser no longer matched. `npx playwright install chromium` fixed it. CI is not affected, because the workflow installs browsers on every run.
 
 ---
 

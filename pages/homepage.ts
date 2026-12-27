@@ -1,27 +1,27 @@
 import { Page, Locator } from "@playwright/test";
 
 export class HomePage {
-    private page: Page;
-    private signupLoginButton: Locator;
-    private homepageLogo: Locator;
-    private newUserSignupText: Locator;
-    private nameInputField: Locator;
-    private emailInputField: Locator;
-    private signupButton: Locator;
-    private logintoYourAccountText: Locator;
-    private loginemailField: Locator;
-    private loginpasswordField: Locator;
-    private loginButton: Locator;
-    private productButton: Locator;
-    private subscriptionText: Locator;
-    private subscriptionEmailField: Locator;
-    private subscriptionArrowButton: Locator;
-    private subscriptionSuccessMessage : Locator;
-    private cartButton : Locator;
-    private recommendedItemsText: Locator;
-    private recommendedAddToCartButton: Locator;
-    private scrollUpButton: Locator;
-    private fullFledgedPracticeText: Locator;
+    private readonly page: Page;
+    private readonly signupLoginButton: Locator;
+    private readonly homepageLogo: Locator;
+    private readonly newUserSignupText: Locator;
+    private readonly nameInputField: Locator;
+    private readonly emailInputField: Locator;
+    private readonly signupButton: Locator;
+    private readonly logintoYourAccountText: Locator;
+    private readonly loginemailField: Locator;
+    private readonly loginpasswordField: Locator;
+    private readonly loginButton: Locator;
+    private readonly productButton: Locator;
+    private readonly subscriptionText: Locator;
+    private readonly subscriptionEmailField: Locator;
+    private readonly subscriptionArrowButton: Locator;
+    private readonly subscriptionSuccessMessage : Locator;
+    private readonly cartButton : Locator;
+    private readonly recommendedItemsText: Locator;
+    private readonly recommendedAddToCartButton: Locator;
+    private readonly scrollUpButton: Locator;
+    private readonly fullFledgedPracticeText: Locator;
 
     constructor(page: Page) {
         this.page = page;
@@ -137,8 +137,7 @@ export class HomePage {
     }
 
     async ClickScrollUpButton(): Promise<void> {
-        await this.scrollUpButton.click({ force: true });
-        await this.page.evaluate(() => window.scrollTo(0, 0));
+        await this.scrollUpButton.click();
         await this.page.waitForFunction(() => window.scrollY === 0);
     }
 

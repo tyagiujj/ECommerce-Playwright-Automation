@@ -31,19 +31,12 @@ export class CategoryPage{
     }
 
     async ClickOnWomenCategory(){
-        await this.womenCategory.scrollIntoViewIfNeeded();
-        await this.womenCategory.dispatchEvent('click');
-        await this.dressCategory.waitFor({ state: "visible", timeout: 3000 }).catch(() => {});
+        await this.womenCategory.click();
     }
 
     async ClickOnDressCategory(){
-        if (await this.dressCategory.isVisible()) {
-            await this.dressCategory.click();
-        } else {
-            await this.page.goto('/category_products/1');
-        }
-
-        await this.CloseAdIfVisible();
+        await this.dressCategory.click();
+        await this.page.waitForURL('**/category_products/1');
     }
 
     async GetWomenDressProductsText(){
@@ -51,19 +44,12 @@ export class CategoryPage{
     }
 
     async ClickOnMenCategory(){
-        await this.menCategory.scrollIntoViewIfNeeded();
-        await this.menCategory.dispatchEvent('click');
-        await this.tshirtsCategory.waitFor({ state: "visible", timeout: 3000 }).catch(() => {});
+        await this.menCategory.click();
     }
 
     async ClickOnTshirtsCategory(){
-        if (await this.tshirtsCategory.isVisible()) {
-            await this.tshirtsCategory.click();
-        } else {
-            await this.page.goto('/category_products/3');
-        }
-
-        await this.CloseAdIfVisible();
+        await this.tshirtsCategory.click();
+        await this.page.waitForURL('**/category_products/3');
     }
 
     async GetMenTshirtsProductsText(){
@@ -86,13 +72,5 @@ export class CategoryPage{
         return this.page.getByRole('heading', { name: `Brand - ${brandName} Products` });
     }
 
-    private async CloseAdIfVisible(){
-        const closeButton = this.page.getByText('Close', { exact: true });
-        const isVisible = await closeButton.isVisible({ timeout: 1000 }).catch(() => false);
-
-        if (isVisible) {
-            await closeButton.click({ force: true });
-        }
-    }
 
 }
