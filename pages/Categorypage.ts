@@ -2,16 +2,15 @@ import {Page , Locator} from '@playwright/test';
 
 export class CategoryPage{
     private readonly page : Page
-    private readonly categoryText : Locator;
+    readonly categoryText: Locator;
     private readonly womenCategory : Locator;
     private readonly dressCategory : Locator;
-    private readonly womenDressProductsText : Locator;
+    readonly womenDressProductsText: Locator;
     private readonly menCategory : Locator;
     private readonly tshirtsCategory : Locator;
-    private readonly menTshirtsProductsText : Locator;
-    private readonly brandsText : Locator;
-    private readonly brandLinks : Locator;
-
+    readonly menTshirtsProductsText: Locator;
+    readonly brandsText: Locator;
+    readonly brandLinks: Locator;
 
     constructor(page : Page){
         this.page = page;
@@ -26,51 +25,29 @@ export class CategoryPage{
         this.brandLinks = page.locator('.brands-name a');
     }
 
-    async getCategoryText(){
-        return this.categoryText;
-    }
-
-    async ClickOnWomenCategory(){
+    async clickOnWomenCategory(){
         await this.womenCategory.click();
     }
 
-    async ClickOnDressCategory(){
+    async clickOnDressCategory(){
         await this.dressCategory.click();
         await this.page.waitForURL('**/category_products/1');
     }
 
-    async GetWomenDressProductsText(){
-        return this.womenDressProductsText;
-    }
-
-    async ClickOnMenCategory(){
+    async clickOnMenCategory(){
         await this.menCategory.click();
     }
 
-    async ClickOnTshirtsCategory(){
+    async clickOnTshirtsCategory(){
         await this.tshirtsCategory.click();
         await this.page.waitForURL('**/category_products/3');
     }
 
-    async GetMenTshirtsProductsText(){
-        return this.menTshirtsProductsText;
-    }
-
-    async GetBrandsText(){
-        return this.brandsText;
-    }
-
-    async GetBrandLinks(){
-        return this.brandLinks;
-    }
-
-    async ClickOnBrandName(brandName: string){
+    async clickOnBrandName(brandName: string){
         await this.brandLinks.filter({ hasText: brandName }).click();
     }
 
-    async GetBrandProductsText(brandName: string){
+    async getBrandProductsText(brandName: string){
         return this.page.getByRole('heading', { name: `Brand - ${brandName} Products` });
     }
-
-
 }

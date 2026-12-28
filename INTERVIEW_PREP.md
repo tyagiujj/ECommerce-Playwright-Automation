@@ -4,7 +4,7 @@ Every concept used in this framework, explained in detail: **what it is**, **why
 
 This file grows every day together with [FRAMEWORK_JOURNEY.md](FRAMEWORK_JOURNEY.md) (the daily log). The journey says *what happened when*; this file says *what each concept means and how to explain it*.
 
-> **Last updated:** 2026-12-27 (Day 6)
+> **Last updated:** 2026-12-28 (Day 7)
 
 ---
 
@@ -31,7 +31,8 @@ This file grows every day together with [FRAMEWORK_JOURNEY.md](FRAMEWORK_JOURNEY
 19. [`baseURL` and relative URLs](#19-baseurl-and-relative-urls)
 20. [`readonly` locators in page objects](#20-readonly-locators-in-page-objects)
 21. [Actionability checks, `force: true` and false positives](#21-actionability-checks-force-true-and-false-positives)
-22. [Quick revision table](#22-quick-revision-table)
+22. [Page object API design: naming and locators as properties](#22-page-object-api-design-naming-and-locators-as-properties)
+23. [Quick revision table](#23-quick-revision-table)
 
 ---
 
@@ -42,7 +43,7 @@ This file grows every day together with [FRAMEWORK_JOURNEY.md](FRAMEWORK_JOURNEY
 **A (2-minute answer):**
 > It is a UI automation framework for an e-commerce site, built with **Playwright Test** and **TypeScript** in strict mode, using the **Page Object Model**.
 >
-> - **`pages/`** holds one class per page. Each class owns its locators (`private readonly`, set once in the constructor) and actions, so tests read like business steps and a locator change is fixed in one place. Page objects use real user actions only: no `force: true`, no `dispatchEvent`, no fallbacks that hide a broken feature.
+> - **`pages/`** holds one class per page. Each class owns its locators (`readonly`, set once in the constructor; exposed to tests only for assertions) and its actions as `camelCase` methods, so tests read like business steps and a locator change is fixed in one place. Page objects use real user actions only: no `force: true`, no `dispatchEvent`, no fallbacks that hide a broken feature.
 > - **`fixtures/baseTest.ts`** extends Playwright's `test` with custom fixtures. It overrides the browser `context` to block third-party ad requests that made CI flaky, and it creates every page object and the config object, so tests just ask for `homePage`, `cartPage` or `testConfig` in their signature. No test creates objects itself.
 > - **Configuration** comes from environment variables: a `.env` file locally, GitHub Secrets and Variables in CI. `BASE_URL` is Playwright's `baseURL`, so tests only use relative paths like `page.goto('/')`; credentials reach tests through a `testConfig` fixture. A missing variable stops the run at once with a clear message.
 > - **`tests/`** has 26 end-to-end scenarios: registration, login, cart, checkout, invoice download and more. Test data such as sign-up emails is generated with Faker plus a timestamp, so it is unique on a shared environment.
@@ -468,7 +469,7 @@ A: Test timeout (whole test, default 30 s), expect timeout (each web-first asser
 
 ### What happened
 - CI trace: the test clicked "Cart" at 5.90 s and the delete (X) button at 6.33 s. The HTML was visible, but `cart.js` (loaded at the end of the page) had not attached its click handlers yet. The click did nothing.
-- Fix in `HomePage.ClickOnCartButton()` and `ProductPage.ClickOnViewCartButton()`:
+- Fix in `HomePage.clickOnCartButton()` and `ProductPage.clickOnViewCartButton()`:
   ```ts
   await this.cartButton.click();
   await this.page.waitForURL('**/view_cart');   // waits for the URL and the `load` event
@@ -623,7 +624,8 @@ A: Merge keeps history as it happened and adds a merge commit. Rebase replays yo
 | **Remove dead code, keep its side effects** | Before deleting a line, check what else it did | Deleted `TestConfig.appUrl` but moved its `requireEnv('BASE_URL')` check to `playwright.config.ts` |
 | **Types are not logic** | A passing type check does not prove the code is right | `goto('/')` instead of `goto('/products')` compiled fine; tests catch that |
 | **Fix at the source** | Remove the cause, not the symptom | Blocked ads instead of closing them; fixed waits instead of raising timeouts |
-| **Make invalid states impossible** | Let the compiler forbid mistakes | `private readonly` locators cannot be reassigned |
+| **Make invalid states impossible** | Let the compiler forbid mistakes | `readonly` locators cannot be reassigned |
+| **Consistent naming** | One convention everywhere | `camelCase` methods/properties, `PascalCase` classes (Day 7) |
 | **A test must be able to fail** | If breaking the feature keeps the test green, it is a false positive | Removed `force: true`, `dispatchEvent`, `.catch(() => {})` and URL fallbacks from page objects |
 | **Delete dead code** | Code that no longer has a job is still a risk | Removed `CloseAdIfVisible()` after the ad-blocking fixture made it useless |
 
@@ -702,7 +704,8 @@ export class HomePage {
 ```
 - **`readonly`**: the field can be assigned only where it is declared or in the constructor. Any later assignment is a compile-time error.
 - **`private`**: only code inside this class can use the field. Tests cannot reach the locator directly; they call the page object's methods.
-- **`private readonly`** together: hidden from outside **and** fixed after construction. This is the standard way to declare locators.
+- **`private readonly`** together: hidden from outside **and** fixed after construction. Use it for locators only the class needs.
+- **`readonly` alone (public)**: tests can read it but not replace it. Since Day 7 we use this for locators that tests assert on (see section 22).
 
 ### Why we did it (Day 6)
 - Five of eight page objects used only `private`, three already used `private readonly`: the framework was inconsistent.
@@ -818,7 +821,57 @@ A: I ask "if I break the feature, does the test fail?" and sometimes try it: com
 
 ---
 
-## 22. Quick revision table
+## 22. Page object API design: naming and locators as properties
+
+### What we changed (Day 7)
+```ts
+// Before: an async getter for every locator, PascalCase names
+private readonly loginButton: Locator;
+async GetLoginButton(): Promise<Locator> { return this.loginButton; }
+async ClickOnLoginButton() { await this.loginButton.click(); }
+
+await expect(await homePage.GetLoginButton()).toBeVisible();
+await homePage.ClickOnLoginButton();
+
+// After: readonly property for assertions, camelCase action methods
+readonly loginButton: Locator;
+async clickOnLoginButton() { await this.loginButton.click(); }
+
+await expect(homePage.loginButton).toBeVisible();
+await homePage.clickOnLoginButton();
+```
+71 getter methods removed, 84 methods and 17 fields renamed, 26 test files updated.
+
+### Concepts
+- **A locator is lazy, an address only.** Creating it does not search the page; the search happens when an action or assertion runs. So creating or returning a locator needs no `async`/`await`.
+- **`await` on a non-Promise** is legal and returns the value unchanged. Useless `await`s compile and run, which is why they survive until someone reads the code.
+- **What a page object exposes:**
+  - **Actions** as methods (`clickOnLoginButton()`, `enterLoginEmail(email)`, `searchProduct(name)`): they hold steps, waits and business meaning.
+  - **Locators for assertions** as `readonly` properties (`homePage.loginButton`): the test decides *what* to check, the page object owns *where* the element is.
+  - **Internal locators** stay `private readonly`.
+- **Naming convention (TypeScript/JavaScript):** `PascalCase` for classes and types, `camelCase` for methods, functions, variables and properties.
+- **Names are documentation:** `verifyHomepageLogoIsVisible()` returned a locator and verified nothing; a name must say what the code really does.
+
+### Interview questions
+
+**Q: Should assertions live in the page object or in the test?**
+A: In the test. The page object describes the page: where elements are and how to interact with them. The test decides what the expected result is. We expose locators as `readonly` properties so tests can write `await expect(homePage.loginButton).toBeVisible()`. Keeping assertions in tests makes page objects reusable across tests that expect different things.
+
+**Q: Why remove methods like `async getLoginButton()`?**
+A: Returning a locator does not touch the browser, so `async` adds nothing and forces an extra `await` in every test. A `readonly` property gives the same access, the same protection against reassignment, and less code. It is also the pattern used in Playwright's Page Object Model docs.
+
+**Q: Doesn't a public locator break encapsulation?**
+A: Partly, and on purpose. Tests can *read* the locator but cannot *replace* it, because it is `readonly`. The behaviour (clicking, filling, waiting) still lives in methods, so if a step changes, only the page object changes. If a team prefers stricter encapsulation, a non-async method `getLoginButton(): Locator` is a valid alternative.
+
+**Q: What naming conventions do you follow?**
+A: `PascalCase` for classes (`HomePage`), `camelCase` for methods and properties (`clickOnLoginButton`, `loginButton`), and names that describe the intent. We had mixed `PascalCase` and `camelCase` methods plus typos; we standardised everything in one refactor and let the type check prove no call was missed.
+
+**Q: How did you rename 150+ methods safely?**
+A: I did the first page object and its test by hand to fix the pattern, then used a script that knew which fixture belongs to which class (`homePage` → `HomePage`), so each call was renamed for the right class. Then the type check (an old name would be a compile error), a search for leftovers, and the full suite with no retries.
+
+---
+
+## 23. Quick revision table
 
 | Concept | One-line answer |
 |---------|-----------------|
@@ -859,6 +912,11 @@ A: I ask "if I break the feature, does the test fail?" and sometimes try it: com
 | `async ({}, use)` | Fixture with no dependencies |
 | `TS2304: Cannot find name` | A variable is used but never declared or received |
 | `private readonly` | Hidden from outside, assigned once in the constructor |
+| Public `readonly` locator | Tests can read it for assertions, cannot replace it |
+| Locator is lazy | Creating/returning it needs no `await`; actions and assertions do |
+| `await` on a non-Promise | Legal, returns the value; a useless `await` compiles |
+| Naming | `PascalCase` classes, `camelCase` methods and properties |
+| Assertions | Belong in tests; page objects expose locators and actions |
 | `readonly` vs `const` | Class property vs variable; both stop reassignment |
 | Compile time vs runtime | `readonly`/types are checked by `tsc`, then removed |
 | Actionability checks | Attached, visible, stable, receives events, enabled |

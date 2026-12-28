@@ -5,11 +5,11 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("Verify Scroll Up Using Arrow Button And Scroll Down", async ({ page, homePage }) => {
-    await expect(await homePage.verifyHomepageLogoIsVisible()).toBeVisible();
+    await expect(homePage.homepageLogo).toBeVisible();
 
-    await homePage.ScrollToBottom();
-    await expect(await homePage.GetSubscriptionText()).toBeVisible();
+    await homePage.scrollToBottom();
+    await expect(homePage.subscriptionText).toBeVisible();
 
-    await homePage.ClickScrollUpButton();
-    await expect(await homePage.GetFullFledgedPracticeText()).toBeVisible();
+    await homePage.clickScrollUpButton();
+    await expect(homePage.fullFledgedPracticeText).toBeVisible();
 });

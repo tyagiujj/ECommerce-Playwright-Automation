@@ -6,7 +6,7 @@ A UI automation framework built with **Playwright**, **TypeScript** and the **Pa
 
 The framework is being hardened step by step towards industry standards: environment-based configuration, custom fixtures, CI with GitHub Secrets, and stable, non-flaky tests. Every change is logged with its reason in [FRAMEWORK_JOURNEY.md](FRAMEWORK_JOURNEY.md), and every concept is explained with interview questions in [INTERVIEW_PREP.md](INTERVIEW_PREP.md).
 
-> **Last updated:** 2026-12-27 · **CI status (main):** ✅ green (26 passed, 1.9 min, commit 8308904) · **Local, branch `feature/page-object-cleanup`:** 25 passed, 1 known flaky (`SearchProductsAndVerifyCartAfterLogin`, passes 5 of 5 when run alone), 0 retries
+> **Last updated:** 2026-12-28 · **CI status (main):** ⚠️ red on commit e89afb8 because the site's Cloudflare bot check blocked the GitHub runner (not a test failure; the same code was green in PR #1: 25 passed, 1 flaky) · **Local, branch `feature/page-object-naming`:** 24 passed, 2 flaky long sign-up flows (different tests each run, all pass alone), 0 retries
 
 ---
 
@@ -143,7 +143,7 @@ See [COMMANDS.md](COMMANDS.md) for every command with an explanation.
 # 🏗 Framework Design
 
 ### Page Object Model
-Each page class holds its locators and actions, so tests read like business steps and a locator change is fixed in one place. Locators are `private readonly`: set once in the constructor, never reassigned, and not reachable from tests.
+Each page class holds its locators and actions, so tests read like business steps and a locator change is fixed in one place. Locators are `readonly`: set once in the constructor and never reassigned. Locators that tests assert on are public `readonly` properties (`await expect(homePage.loginButton).toBeVisible()`); actions are `camelCase` methods (`homePage.clickOnLoginButton()`); assertions stay in the tests.
 
 ### Custom fixtures
 All tests import `test` and `expect` from `@fixtures/baseTest` instead of `@playwright/test`. The file does two things:
@@ -159,7 +159,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('Logout user', async ({ page, homePage, loginPage, testConfig }) => {
-    await homePage.EnterLoginEmail(testConfig.emailaddress);
+    await homePage.enterLoginEmail(testConfig.emailaddress);
     // ...
     await expect(page).toHaveURL('/login');
 });
@@ -246,7 +246,7 @@ To run CI in your own fork, add under **Settings → Secrets and variables → A
 |---|------|--------|
 | 1 | Foundation: `tsconfig.json`, path aliases, npm scripts, `.env`, CI with GitHub Secrets | ✅ Done |
 | 2 | Custom fixtures: ad blocking, page objects and config injected into tests, `baseURL` | ✅ Done |
-| 3 | Page Object cleanup: naming conventions, `readonly` locators, no `force: true` | 🟡 In progress (`readonly`, no `force: true` done) |
+| 3 | Page Object cleanup: naming conventions, `readonly` locators, no `force: true` | ✅ Done |
 | 4 | Reusable business flows (register user) and API-based setup | ⬜ |
 | 5 | Remove hard waits (`waitForTimeout`) and use web-first assertions | ⬜ |
 | 6 | Test data management: data files, typed models, builders | ⬜ |
@@ -262,6 +262,13 @@ Details, reasons and lessons for each step: [FRAMEWORK_JOURNEY.md](FRAMEWORK_JOU
 ---
 
 # 📝 Recent Updates
+
+### 2026-12-28 (Day 7)
+- **Step 3 (Page Object cleanup) is done.**
+- Removed 71 `async` getter methods that only returned a locator. Tests now use the locator directly as a `readonly` property: `await expect(homePage.loginButton).toBeVisible()` instead of `await expect(await homePage.GetLoginButton()).toBeVisible()`.
+- All methods use `camelCase` (84 renamed, e.g. `ClickOnLoginButton` → `clickOnLoginButton`); typos fixed (`EnterPaasword` → `enterPassword`, `YouremailorpasswordisincorrectText` → `incorrectCredentialsText`, ...).
+- Removed one more "open the URL if the click failed" fallback (`clickOnTestCasesLink`).
+- Recorded the Day 6 CI story: first Pull Request merged; CI failures caused by Cloudflare blocking GitHub runners (`403` / bot-check page), not by the tests.
 
 ### 2026-12-27 (Day 6)
 - All page object locators are now `private readonly` (68 fields in 5 files), so they cannot be reassigned by mistake.

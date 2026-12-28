@@ -11,25 +11,25 @@ test("Remove Products From Cart", async ({ page, homePage, productPage, cartPage
     const password = 'Password123!';
 
     // Verify home page is visible
-    await expect(await homePage.verifyHomepageLogoIsVisible()).toBeVisible();
+    await expect(homePage.homepageLogo).toBeVisible();
 
     // Hover on first product
-    await productPage.HoverOnFirstProduct();
+    await productPage.hoverOnFirstProduct();
 
     // Click Add To Cart of first product
-    await productPage.ClickFirstProductAddToCartButton();
+    await productPage.clickFirstProductAddToCartButton();
 
     // Click Continue Shopping
-    await productPage.ClickOnContinueShoppingButton();
+    await productPage.clickOnContinueShoppingButton();
 
     // Click on Cart Button
-    await homePage.ClickOnCartButton();
+    await homePage.clickOnCartButton();
 
     // Click on X remove button of first product
-    await cartPage.ClickRemoveProductButton();
+    await cartPage.clickRemoveProductButton();
 
     //  Verify that product is removed from the cart
-    await expect(await cartPage.GetCartIsEmptyMessage()).toBeVisible();
-    await expect(await cartPage.GetCartIsEmptyMessage()).toContainText('Cart is empty! Click here to buy products.');
+    await expect(cartPage.cartIsEmptyMessage).toBeVisible();
+    await expect(cartPage.cartIsEmptyMessage).toContainText('Cart is empty! Click here to buy products.');
 
 });

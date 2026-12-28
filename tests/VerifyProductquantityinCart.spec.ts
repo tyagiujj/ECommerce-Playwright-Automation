@@ -7,29 +7,29 @@ test.beforeEach(async ({ page }) => {
 test("Verify Product quantity in Cart", async ({ page, homePage, productPage }) => {
 
     // Verify home page is visible
-    await expect(await homePage.verifyHomepageLogoIsVisible()).toBeVisible();
+    await expect(homePage.homepageLogo).toBeVisible();
 
     // Click View Product
-    await productPage.ClickViewProductFirstButton();
+    await productPage.clickViewProductFirstButton();
 
     // Verify Quantity field is visible
-    await expect(await productPage.GetProductQuantityField()).toBeVisible();
+    await expect(productPage.productQuantityField).toBeVisible();
 
     // Enter Quantity
-    await productPage.EnterProductQuantity("4");
+    await productPage.enterProductQuantity("4");
 
     // Verify Add To Cart button
-    await expect(await productPage.GetProductDetailsAddToCartButton()).toBeVisible();
-    await expect(await productPage.GetProductDetailsAddToCartButton()).toBeEnabled();
+    await expect(productPage.productDetailsAddToCartButton).toBeVisible();
+    await expect(productPage.productDetailsAddToCartButton).toBeEnabled();
 
     // Click Add To Cart
-    await productPage.ClickProductDetailsAddToCartButton();
+    await productPage.clickProductDetailsAddToCartButton();
 
     // Click View Cart
-    await productPage.ClickOnViewCartButton();
+    await productPage.clickOnViewCartButton();
 
     // Get final quantity from Cart
-  const finalQuantity = await productPage.GetFirstProductCartQuantity();
+  const finalQuantity = await productPage.getFirstProductCartQuantity();
 
 console.log(`Final Quantity in Cart : ${finalQuantity}`);
 

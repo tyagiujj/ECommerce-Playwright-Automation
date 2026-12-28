@@ -7,25 +7,25 @@ test.beforeEach(async ({ page }) => {
 test("Verify Search Product", async ({ page, homePage, productPage }) => {
 
     // Verify home page is visible
-    await expect(await homePage.verifyHomepageLogoIsVisible()).toBeVisible();
+    await expect(homePage.homepageLogo).toBeVisible();
 
     // Click on Product button
-    await homePage.ClickOnProductButton();
+    await homePage.clickOnProductButton();
 
     // Verify Product page is visible
-    await expect(await productPage.GetAllProductText()).toBeVisible();
+    await expect(productPage.allProductText).toBeVisible();
 
     // Enter the Product name and Search the product
-    await productPage.SearchProduct("Dress");
+    await productPage.searchProduct("Dress");
 
     // Verify Searched Product page is visible
-    await expect(await productPage.GetSearchedProductText()).toBeVisible();
+    await expect(productPage.searchedProductText).toBeVisible();
 
     // Verify searched products list is displayed
-    const searchedProducts = await productPage.GetSearchedProductsList();
+    const searchedProducts = productPage.searchedProductsList;
     expect(await searchedProducts.count()).toBeGreaterThan(0);
 
     // Verify all searched products are visible
-    await productPage.VerifyAllSearchedProductsAreVisible();
+    await productPage.verifyAllSearchedProductsAreVisible();
 
 });

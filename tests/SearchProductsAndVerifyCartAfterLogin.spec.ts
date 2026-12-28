@@ -18,42 +18,42 @@ test("Search Products and Verify Cart After Login", async ({ page, homePage, log
     await homePage.enterEmail(emailAddress);
     await homePage.clickOnSignupButton();
 
-    await registerPage.ClickMrTitleradioButton();
-    await registerPage.EnterPaasword(password);
-    await registerPage.SelectDOBDay('10');
-    await registerPage.SelectDOBMonth('March');
-    await registerPage.SelectDOBYear('1990');
-    await registerPage.EnterFirstName('John');
-    await registerPage.EnterLastName('Doe');
-    await registerPage.EnterAddress1('123 Main Street');
-    await registerPage.SelectCountry('United States');
-    await registerPage.EnterState('CA');
-    await registerPage.EnterCity('San Francisco');
-    await registerPage.EnterZipCode('94102');
-    await registerPage.EnterMobileNumber('9876543210');
-    await registerPage.ClickCreateAccountButton();
-    await registerPage.ClickContinueButton();
+    await registerPage.clickMrTitleRadioButton();
+    await registerPage.enterPassword(password);
+    await registerPage.selectDOBDay('10');
+    await registerPage.selectDOBMonth('March');
+    await registerPage.selectDOBYear('1990');
+    await registerPage.enterFirstName('John');
+    await registerPage.enterLastName('Doe');
+    await registerPage.enterAddress1('123 Main Street');
+    await registerPage.selectCountry('United States');
+    await registerPage.enterState('CA');
+    await registerPage.enterCity('San Francisco');
+    await registerPage.enterZipCode('94102');
+    await registerPage.enterMobileNumber('9876543210');
+    await registerPage.clickCreateAccountButton();
+    await registerPage.clickContinueButton();
     await loginPage.logout();
 
-    await homePage.ClickOnProductButton();
-    await expect(await productPage.GetAllProductText()).toBeVisible();
+    await homePage.clickOnProductButton();
+    await expect(productPage.allProductText).toBeVisible();
 
-    await productPage.SearchProduct('Dress');
-    await expect(await productPage.GetSearchedProductText()).toBeVisible();
-    expect(await (await productPage.GetSearchedProductsList()).count()).toBeGreaterThan(0);
+    await productPage.searchProduct('Dress');
+    await expect(productPage.searchedProductText).toBeVisible();
+    expect(await (productPage.searchedProductsList).count()).toBeGreaterThan(0);
 
-    await productPage.AddFirstSearchedProductToCart();
-    await productPage.ClickOnViewCartButton();
-    expect(await (await productPage.GetCartProducts()).count()).toBeGreaterThan(0);
+    await productPage.addFirstSearchedProductToCart();
+    await productPage.clickOnViewCartButton();
+    expect(await (productPage.cartProducts).count()).toBeGreaterThan(0);
 
     await homePage.clickOnSignupLoginButton();
-    await homePage.EnterLoginEmail(emailAddress);
-    await homePage.EnterLoginPassword(password);
-    await homePage.ClickOnLoginButton();
+    await homePage.enterLoginEmail(emailAddress);
+    await homePage.enterLoginPassword(password);
+    await homePage.clickOnLoginButton();
 
-    await homePage.ClickOnCartButton();
-    expect(await (await productPage.GetCartProducts()).count()).toBeGreaterThan(0);
+    await homePage.clickOnCartButton();
+    expect(await (productPage.cartProducts).count()).toBeGreaterThan(0);
 
-    await loginPage.ClickDeleteAccountButton();
-    await expect(await loginPage.GetAccountDeletedMessage()).toBeVisible();
+    await loginPage.clickDeleteAccountButton();
+    await expect(loginPage.accountDeletedMessage).toBeVisible();
 });

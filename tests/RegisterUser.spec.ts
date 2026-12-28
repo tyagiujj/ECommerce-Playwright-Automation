@@ -15,13 +15,13 @@ test("Verify the Registration Functionality", async ({ page, homePage, registerP
     const emailAddress = RandomDataUtil.getEmail();
 
     // 1. Verify that the home page is visible successfully
-    await expect(await homePage.verifyHomepageLogoIsVisible()).toBeVisible();
+    await expect(homePage.homepageLogo).toBeVisible();
 
     // 2. Click on the 'Signup / Login' button
     await homePage.clickOnSignupLoginButton();
 
     // 3. Verify that 'New User Signup!' is visible
-    await expect(await homePage.verifyNewUserSignupTextIsVisible()).toBeVisible();
+    await expect(homePage.newUserSignupText).toBeVisible();
 
     // 4. Enter the user name
     await homePage.enterName(username);
@@ -30,85 +30,85 @@ test("Verify the Registration Functionality", async ({ page, homePage, registerP
     await homePage.enterEmail(emailAddress);
 
     // 6. Verify the Signup button is visible and enabled
-    await expect(await homePage.GetSignupButton()).toBeVisible();
-    await expect(await homePage.GetSignupButton()).toBeEnabled();
+    await expect(homePage.signupButton).toBeVisible();
+    await expect(homePage.signupButton).toBeEnabled();
 
     // 7. Click on the Signup button
     await homePage.clickOnSignupButton();
 
     // 8. Verify that 'Enter Account Information' is displayed
-    await expect(await registerPage.GetEnteraccoutinformationText()).toBeVisible();
-    await expect(await registerPage.GetEnteraccoutinformationText()).toHaveText("Enter Account Information");
+    await expect(registerPage.enterAccountInformationText).toBeVisible();
+    await expect(registerPage.enterAccountInformationText).toHaveText("Enter Account Information");
 
     // 9. Select the title as 'Mr.'
-    await expect(await registerPage.GetMrTitleradioButton()).toBeVisible();
-    await registerPage.ClickMrTitleradioButton();
-    await expect(await registerPage.GetMrTitleradioButton()).toBeChecked();
+    await expect(registerPage.mrTitleRadioButton).toBeVisible();
+    await registerPage.clickMrTitleRadioButton();
+    await expect(registerPage.mrTitleRadioButton).toBeChecked();
 
     // 10. Enter the account password
-    await registerPage.EnterPaasword('Password123!');
+    await registerPage.enterPassword('Password123!');
 
     // 11. Select the Date of Birth
-    await registerPage.SelectDOBDay('10');
-    await registerPage.SelectDOBMonth('March');
-    await registerPage.SelectDOBYear('1990');
+    await registerPage.selectDOBDay('10');
+    await registerPage.selectDOBMonth('March');
+    await registerPage.selectDOBYear('1990');
 
     // 12. Select the 'Sign up for our newsletter!' checkbox
-    await registerPage.ClickNewsLetterCheckBox();
+    await registerPage.clickNewsLetterCheckBox();
 
     // 13. Select the 'Receive special offers from our partners!' checkbox
-    await registerPage.ClickSpecialOffersCheckBox();
+    await registerPage.clickSpecialOffersCheckBox();
 
     // 14. Enter the first name
-    await registerPage.EnterFirstName('John');
+    await registerPage.enterFirstName('John');
 
     // 15. Enter the last name
-    await registerPage.EnterLastName('Doe');
+    await registerPage.enterLastName('Doe');
 
     // 16. Enter the company name
-    await registerPage.EnterCompany('Automation Labs');
+    await registerPage.enterCompany('Automation Labs');
 
     // 17. Enter Address Line 1
-    await registerPage.EnterAddress1('123 Main Street');
+    await registerPage.enterAddress1('123 Main Street');
 
     // 18. Enter Address Line 2
-    await registerPage.EnterAddress2('Apt 4B');
+    await registerPage.enterAddress2('Apt 4B');
 
     // 19. Select the country
-    await registerPage.SelectCountry('United States');
+    await registerPage.selectCountry('United States');
 
     // 20. Enter the state
-    await registerPage.EnterState('California');
+    await registerPage.enterState('California');
 
     // 21. Enter the city
-    await registerPage.EnterCity('Los Angeles');
+    await registerPage.enterCity('Los Angeles');
 
     // 22. Enter the zip code
-    await registerPage.EnterZipCode('90001');
+    await registerPage.enterZipCode('90001');
 
     // 23. Enter the mobile number
-    await registerPage.EnterMobileNumber('1234567890');
+    await registerPage.enterMobileNumber('1234567890');
 
     // 24. Verify the Create Account button is visible and enabled
-    await expect(await registerPage.GetCreateAccountButton()).toBeVisible();
-    await expect(await registerPage.GetCreateAccountButton()).toBeEnabled();
+    await expect(registerPage.createAccountButton).toBeVisible();
+    await expect(registerPage.createAccountButton).toBeEnabled();
 
     // 25. Click on the Create Account button
-    await registerPage.ClickCreateAccountButton();
+    await registerPage.clickCreateAccountButton();
 
     // 26. Verify that 'Account Created!' message is displayed
-    await expect(await registerPage.GetAccountCreatedText()).toBeVisible();
-    await expect(await registerPage.GetAccountCreatedText()).toHaveText('Account Created!');
+    await expect(registerPage.accountCreatedText).toBeVisible();
+    await expect(registerPage.accountCreatedText).toHaveText('Account Created!');
 
     // 27. Click on the Continue button
-    await registerPage.ClickContinueButton();
+    await registerPage.clickContinueButton();
 
     // 28. Verify that 'Logged in as username' is displayed
-    await expect(await registerPage.GetLoggedInAsText()).toBeVisible();
-    await expect(await registerPage.GetLoggedInAsText()).toContainText(username);
+    await expect(registerPage.loggedInAsText).toBeVisible();
+    await expect(registerPage.loggedInAsText).toContainText(username);
 
     // 29. Click on the Delete Account button
-    await registerPage.ClickDeleteAccountButton();
+    await registerPage.clickDeleteAccountButton();
 
     // 30. Verify that 'Account Deleted!' message is displayed
     await expect(page.getByText('Account Deleted!')).toBeVisible();

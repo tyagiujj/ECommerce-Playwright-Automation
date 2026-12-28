@@ -7,25 +7,25 @@ test.beforeEach(async ({ page }) => {
 test("Verify All Products and product detail page", async ({ page, homePage, productPage }) => {
 
     // Verify home page is visible
-    await expect(await homePage.verifyHomepageLogoIsVisible()).toBeVisible();
+    await expect(homePage.homepageLogo).toBeVisible();
 
     // Click on Product button
-    await homePage.ClickOnProductButton();
+    await homePage.clickOnProductButton();
 
     // Verify Product page is visible
-    await expect(await productPage.GetAllProductText()).toBeVisible();
+    await expect(productPage.allProductText).toBeVisible();
 
     // Verify Product list is displayed
-    const products = await productPage.GetProductList();
+    const products = productPage.productList;
 
     expect(await products.count()).toBeGreaterThan(0);
     await expect(products.first()).toBeVisible();
 
     // Print all product names
-    await productPage.PrintAllProductNames();
+    await productPage.printAllProductNames();
 
     // Store all product names in a List
-    const productNames = await productPage.GetAllProductNames();
+    const productNames = await productPage.getAllProductNames();
 
     console.log("\n===== Product Names Using List =====");
 
@@ -34,14 +34,14 @@ test("Verify All Products and product detail page", async ({ page, homePage, pro
     });
 
     // Click on the first product
-    await productPage.ClickViewProductFirstButton();
+    await productPage.clickViewProductFirstButton();
 
     // Verify Product Details page
-    await expect(await productPage.GetProductName()).toBeVisible();
-    await expect(await productPage.GetCategory()).toBeVisible();
-    await expect(await productPage.GetPrice()).toBeVisible();
-    await expect(await productPage.GetAvailability()).toBeVisible();
-    await expect(await productPage.GetCondition()).toBeVisible();
-    await expect(await productPage.GetBrand()).toBeVisible();
+    await expect(productPage.productName).toBeVisible();
+    await expect(productPage.category).toBeVisible();
+    await expect(productPage.price).toBeVisible();
+    await expect(productPage.availability).toBeVisible();
+    await expect(productPage.condition).toBeVisible();
+    await expect(productPage.brand).toBeVisible();
 
 });

@@ -7,18 +7,18 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("Add Review On Product", async ({ page, homePage, productPage }) => {
-    await expect(await homePage.verifyHomepageLogoIsVisible()).toBeVisible();
+    await expect(homePage.homepageLogo).toBeVisible();
 
-    await homePage.ClickOnProductButton();
-    await expect(await productPage.GetAllProductText()).toBeVisible();
+    await homePage.clickOnProductButton();
+    await expect(productPage.allProductText).toBeVisible();
 
-    await productPage.ClickViewProductFirstButton();
-    await expect(await productPage.GetProductName()).toBeVisible();
+    await productPage.clickViewProductFirstButton();
+    await expect(productPage.productName).toBeVisible();
 
-    await productPage.EnterReviewName(RandomDataUtil.getFullName());
-    await productPage.EnterReviewEmail(RandomDataUtil.getEmail());
-    await productPage.EnterReviewMessage('This product review is submitted through Playwright automation.');
-    await productPage.ClickReviewSubmitButton();
+    await productPage.enterReviewName(RandomDataUtil.getFullName());
+    await productPage.enterReviewEmail(RandomDataUtil.getEmail());
+    await productPage.enterReviewMessage('This product review is submitted through Playwright automation.');
+    await productPage.clickReviewSubmitButton();
 
-    await expect(await productPage.GetReviewSuccessMessage()).toBeVisible();
+    await expect(productPage.reviewSuccessMessage).toBeVisible();
 });

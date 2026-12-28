@@ -13,29 +13,29 @@ test("Verify the login functionality with correct email and password", async({pa
     const password = 'Password123!';
 
     // Pre-step: Create account first
-    await expect(await homePage.verifyHomepageLogoIsVisible()).toBeVisible();
+    await expect(homePage.homepageLogo).toBeVisible();
     await homePage.clickOnSignupLoginButton();
     await homePage.enterName(RandomDataUtil.getFullName());
     await homePage.enterEmail(emailAddress);
     await homePage.clickOnSignupButton();
 
-    await registerPage.ClickMrTitleradioButton();
-    await registerPage.EnterPaasword(password);
-    await registerPage.SelectDOBDay('10');
-    await registerPage.SelectDOBMonth('March');
-    await registerPage.SelectDOBYear('1990');
-    await registerPage.EnterFirstName('John');
-    await registerPage.EnterLastName('Doe');
-    await registerPage.EnterCompany('TestCorp');
-    await registerPage.EnterAddress1('123 Main Street');
-    await registerPage.SelectCountry('United States');
-    await registerPage.EnterState('CA');
-    await registerPage.EnterCity('San Francisco');
-    await registerPage.EnterZipCode('94102');
-    await registerPage.EnterMobileNumber('9876543210');
-    await registerPage.ClickCreateAccountButton();
+    await registerPage.clickMrTitleRadioButton();
+    await registerPage.enterPassword(password);
+    await registerPage.selectDOBDay('10');
+    await registerPage.selectDOBMonth('March');
+    await registerPage.selectDOBYear('1990');
+    await registerPage.enterFirstName('John');
+    await registerPage.enterLastName('Doe');
+    await registerPage.enterCompany('TestCorp');
+    await registerPage.enterAddress1('123 Main Street');
+    await registerPage.selectCountry('United States');
+    await registerPage.enterState('CA');
+    await registerPage.enterCity('San Francisco');
+    await registerPage.enterZipCode('94102');
+    await registerPage.enterMobileNumber('9876543210');
+    await registerPage.clickCreateAccountButton();
     await page.waitForTimeout(1000);
-    await registerPage.ClickContinueButton();
+    await registerPage.clickContinueButton();
     await page.waitForTimeout(1000);
     
     // Logout before login test
@@ -43,31 +43,31 @@ test("Verify the login functionality with correct email and password", async({pa
     await page.waitForTimeout(1000);
     
     // 3. Verify the home page is visible successfully
-    await expect(await homePage.verifyHomepageLogoIsVisible()).toBeVisible();
+    await expect(homePage.homepageLogo).toBeVisible();
     
     // 4. Click on 'Signup / Login' button
     await homePage.clickOnSignupLoginButton();
     
     // 5. Verify 'Login to your account' is visible
-    await expect(await homePage.GetLoginToYourAccountText()).toBeVisible();
+    await expect(homePage.loginToYourAccountText).toBeVisible();
     
     // 6. Enter the registered email address and password
-    await homePage.EnterLoginEmail(emailAddress);
-    await homePage.EnterLoginPassword(password);
+    await homePage.enterLoginEmail(emailAddress);
+    await homePage.enterLoginPassword(password);
     
     // 7. Click the Login button
-    await expect(await homePage.GetLoginButton()).toBeVisible();
-    await expect(await homePage.GetLoginButton()).toBeEnabled();
-    await homePage.ClickOnLoginButton();
+    await expect(homePage.loginButton).toBeVisible();
+    await expect(homePage.loginButton).toBeEnabled();
+    await homePage.clickOnLoginButton();
     await page.waitForTimeout(2000);
     
     // 8. Verify 'Logged in as username' is visible
-    await expect(await loginPage.GetLoggedinUsername()).toBeVisible({ timeout: 10000 });
+    await expect(loginPage.loggedInUsernameText).toBeVisible({ timeout: 10000 });
     
     // 9. Click the 'Delete Account' button
-    await expect(await loginPage.GetDeleteAccountButton()).toBeVisible();
-    await loginPage.ClickDeleteAccountButton();
+    await expect(loginPage.deleteAccountButton).toBeVisible();
+    await loginPage.clickDeleteAccountButton();
     
     // 10. Verify 'ACCOUNT DELETED!' is visible
-    await expect(await loginPage.GetAccountDeletedMessage()).toBeVisible();
+    await expect(loginPage.accountDeletedMessage).toBeVisible();
 })

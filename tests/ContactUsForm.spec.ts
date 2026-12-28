@@ -9,32 +9,32 @@ test.beforeEach(async ({ page }) => {
 test("Verify the functionality of contact Us Form", async ({ page, homePage, contactUsPage }) => {
 
     // Verify home page is visible
-    await expect(await homePage.verifyHomepageLogoIsVisible()).toBeVisible();
+    await expect(homePage.homepageLogo).toBeVisible();
 
     // Verify Contact Us link
-    await expect(await contactUsPage.GetContactUsLink()).toBeVisible();
-    await expect(await contactUsPage.GetContactUsLink()).toBeEnabled();
+    await expect(contactUsPage.contactUsLink).toBeVisible();
+    await expect(contactUsPage.contactUsLink).toBeEnabled();
 
     // Click Contact Us
-    await contactUsPage.ClickonContactUsLink();
+    await contactUsPage.clickOnContactUsLink();
 
     // Verify Get In Touch text
-    await expect(await contactUsPage.GetInTouchText()).toBeVisible();
+    await expect(contactUsPage.getInTouchText).toBeVisible();
 
     // Enter Name
-    await contactUsPage.EnterName(RandomDataUtil.getFullName());
+    await contactUsPage.enterName(RandomDataUtil.getFullName());
 
     // Enter Email
-    await contactUsPage.EnterEmail(RandomDataUtil.getEmail());
+    await contactUsPage.enterEmail(RandomDataUtil.getEmail());
 
     // Enter Subject
-    await contactUsPage.EnterSubject("Automation Testing");
+    await contactUsPage.enterSubject("Automation Testing");
 
     // Enter Message
-    await contactUsPage.EnterMessage("This is an automated message using Playwright.");
+    await contactUsPage.enterMessage("This is an automated message using Playwright.");
 
     // Upload File
-    await contactUsPage.UploadFile("./testData/sample.pdf");
+    await contactUsPage.uploadFile("./testData/sample.pdf");
 
     await page.waitForTimeout(2000);
 
@@ -45,15 +45,15 @@ test("Verify the functionality of contact Us Form", async ({ page, homePage, con
     });
 
     // Click Submit Button
-    await contactUsPage.ClickOnSubmitButton();
+    await contactUsPage.clickOnSubmitButton();
 
     await page.waitForTimeout(2000);
 
     // Verify Success Message
-    await expect(await contactUsPage.GetSuccessMessage()).toBeVisible();
+    await expect(contactUsPage.successMessage).toBeVisible();
 
     //Click on Home Button
-    await contactUsPage.ClickOnHomePageButton();
+    await contactUsPage.clickOnHomePageButton();
 
     //verify that landed to home page successfully
     await expect(page).toHaveURL('/');
