@@ -13,51 +13,51 @@ test("Place Order Register while Checkout", async ({ page, homePage, productPage
     const password = 'Password123!';
 
     // Verify home page is visible
-    await expect(await homePage.verifyHomepageLogoIsVisible()).toBeVisible();
+    await expect(homePage.homepageLogo).toBeVisible();
 
     // Hover on first product
-    await productPage.HoverOnFirstProduct();
+    await productPage.hoverOnFirstProduct();
 
     // Click Add To Cart of first product
-    await productPage.ClickFirstProductAddToCartButton();
+    await productPage.clickFirstProductAddToCartButton();
 
     // Click Continue Shopping
-    await productPage.ClickOnContinueShoppingButton();
+    await productPage.clickOnContinueShoppingButton();
 
     // Click on Cart Button
-    await homePage.ClickOnCartButton();
+    await homePage.clickOnCartButton();
 
     // Click on Proceed to Checkout Button
-    await cartPage.ClickOnProceedToCheckoutButton();
+    await cartPage.clickOnProceedToCheckoutButton();
 
     // Click on Register and Login Link
-    await cartPage.ClickOnRegisterAndLoginLink();
+    await cartPage.clickOnRegisterAndLoginLink();
 
     // . Fill all details in Signup and create account
     // Pre-step: Create account first
-    await expect(await homePage.verifyHomepageLogoIsVisible()).toBeVisible();
+    await expect(homePage.homepageLogo).toBeVisible();
     await homePage.clickOnSignupLoginButton();
     await homePage.enterName(RandomDataUtil.getFullName());
     await homePage.enterEmail(emailAddress);
     await homePage.clickOnSignupButton();
 
-    await registerPage.ClickMrTitleradioButton();
-    await registerPage.EnterPaasword(password);
-    await registerPage.SelectDOBDay('10');
-    await registerPage.SelectDOBMonth('March');
-    await registerPage.SelectDOBYear('1990');
-    await registerPage.EnterFirstName('John');
-    await registerPage.EnterLastName('Doe');
-    await registerPage.EnterCompany('TestCorp');
-    await registerPage.EnterAddress1('123 Main Street');
-    await registerPage.SelectCountry('United States');
-    await registerPage.EnterState('CA');
-    await registerPage.EnterCity('San Francisco');
-    await registerPage.EnterZipCode('94102');
-    await registerPage.EnterMobileNumber('9876543210');
-    await registerPage.ClickCreateAccountButton();
+    await registerPage.clickMrTitleRadioButton();
+    await registerPage.enterPassword(password);
+    await registerPage.selectDOBDay('10');
+    await registerPage.selectDOBMonth('March');
+    await registerPage.selectDOBYear('1990');
+    await registerPage.enterFirstName('John');
+    await registerPage.enterLastName('Doe');
+    await registerPage.enterCompany('TestCorp');
+    await registerPage.enterAddress1('123 Main Street');
+    await registerPage.selectCountry('United States');
+    await registerPage.enterState('CA');
+    await registerPage.enterCity('San Francisco');
+    await registerPage.enterZipCode('94102');
+    await registerPage.enterMobileNumber('9876543210');
+    await registerPage.clickCreateAccountButton();
     await page.waitForTimeout(1000);
-    await registerPage.ClickContinueButton();
+    await registerPage.clickContinueButton();
     await page.waitForTimeout(1000);
 
     // Logout before login test
@@ -65,83 +65,83 @@ test("Place Order Register while Checkout", async ({ page, homePage, productPage
     await page.waitForTimeout(1000);
 
     // 3. Verify the home page is visible successfully
-    await expect(await homePage.verifyHomepageLogoIsVisible()).toBeVisible();
+    await expect(homePage.homepageLogo).toBeVisible();
 
     // 4. Click on 'Signup / Login' button
     await homePage.clickOnSignupLoginButton();
 
     // 5. Verify 'Login to your account' is visible
-    await expect(await homePage.GetLoginToYourAccountText()).toBeVisible();
+    await expect(homePage.loginToYourAccountText).toBeVisible();
 
     // 6. Enter the registered email address and password
-    await homePage.EnterLoginEmail(emailAddress);
-    await homePage.EnterLoginPassword(password);
+    await homePage.enterLoginEmail(emailAddress);
+    await homePage.enterLoginPassword(password);
 
     // 7. Click the Login button
-    await expect(await homePage.GetLoginButton()).toBeVisible();
-    await expect(await homePage.GetLoginButton()).toBeEnabled();
-    await homePage.ClickOnLoginButton();
+    await expect(homePage.loginButton).toBeVisible();
+    await expect(homePage.loginButton).toBeEnabled();
+    await homePage.clickOnLoginButton();
 
     // Click on Cart Button
-    await homePage.ClickOnCartButton();
+    await homePage.clickOnCartButton();
 
     // Click on Proceed to Checkout Button
-    await cartPage.ClickOnProceedToCheckoutButton();
+    await cartPage.clickOnProceedToCheckoutButton();
 
     // Verify Address Details
-    await expect(await cartPage.GetAddressDetailsHeading()).toBeVisible();
-    await expect(await cartPage.GetDeliveryAddress()).toBeVisible();
-    await expect(await cartPage.GetBillingAddress()).toBeVisible();
+    await expect(cartPage.addressDetailsHeading).toBeVisible();
+    await expect(cartPage.deliveryAddress).toBeVisible();
+    await expect(cartPage.billingAddress).toBeVisible();
 
     // Verify Review Your Order
-    await expect(await cartPage.GetReviewYourOrderHeading()).toBeVisible();
-    await expect(await cartPage.GetOrderTable()).toBeVisible();
+    await expect(cartPage.reviewYourOrderHeading).toBeVisible();
+    await expect(cartPage.orderTable).toBeVisible();
 
     // Verify Products are displayed
-    await cartPage.VerifyProductsPresentInOrder();
+    await cartPage.verifyProductsPresentInOrder();
 
     // Verify Comment Box
-    await expect(await cartPage.GetCommentTextArea()).toBeVisible();
+    await expect(cartPage.commentTextArea).toBeVisible();
 
     // Enter Comment
-    await cartPage.EnterComment(
+    await cartPage.enterComment(
         "Please deliver the order carefully. This order is created through Playwright automation."
     );
 
     // Verify Place Order Button
-    await expect(await cartPage.GetPlaceOrderButton()).toBeVisible();
-    await expect(await cartPage.GetPlaceOrderButton()).toBeEnabled();
+    await expect(cartPage.placeOrderButton).toBeVisible();
+    await expect(cartPage.placeOrderButton).toBeEnabled();
 
     // Click Place Order
-    await cartPage.ClickPlaceOrderButton();
+    await cartPage.clickPlaceOrderButton();
 
     // Enter the Name on Card
-    await cartPage.EnterNameOnCard("John Doe");
+    await cartPage.enterNameOnCard("John Doe");
 
     // Enter the Card Number
-    await cartPage.EnterCardNumber("4111 1111 1111 1111");
+    await cartPage.enterCardNumber("4111 1111 1111 1111");
 
     // Enter the CVV Number
-    await cartPage.EnterCVVNumber("123");
+    await cartPage.enterCVVNumber("123");
 
     // Enter the Expiration Month
-    await cartPage.EnterExpirationMonth("12");
+    await cartPage.enterExpirationMonth("12");
 
     // Enter the Expiration Year
-    await cartPage.EnterExpirationYear("2035");
+    await cartPage.enterExpirationYear("2035");
 
     // Click Pay and Confirm Order
-    await cartPage.ClickPayAndConfirmOrderButton();
+    await cartPage.clickPayAndConfirmOrderButton();
 
-    await expect(await cartPage.GetOrderSuccessMessage()).toBeVisible({ timeout: 15000 });
+    await expect(cartPage.orderSuccessMessage).toBeVisible({ timeout: 15000 });
 
     //  Click the 'Delete Account' button
-    await expect(await loginPage.GetDeleteAccountButton()).toBeVisible();
-    await loginPage.ClickDeleteAccountButton();
+    await expect(loginPage.deleteAccountButton).toBeVisible();
+    await loginPage.clickDeleteAccountButton();
 
     // Verify 'ACCOUNT DELETED!' is visible
-    await expect(await loginPage.GetAccountDeletedMessage()).toBeVisible();
+    await expect(loginPage.accountDeletedMessage).toBeVisible();
 
     // Click the 'Continue' button
-    await registerPage.ClickContinueButton();
+    await registerPage.clickContinueButton();
 });

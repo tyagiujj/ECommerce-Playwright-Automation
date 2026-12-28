@@ -2,32 +2,32 @@ import { Page, Locator } from '@playwright/test';
 
 export class CartAndCheckOutPage {
     private readonly page: Page;
-    private readonly ProceedToCheckoutButton: Locator;
+    private readonly proceedToCheckoutButton: Locator;
     private readonly registerAndLoginLink: Locator;
-    private readonly addressDetailsHeading: Locator;
-    private readonly deliveryAddress: Locator;
-    private readonly billingAddress: Locator;
-    private readonly reviewYourOrderHeading: Locator;
-    private readonly orderTable: Locator;
+    readonly addressDetailsHeading: Locator;
+    readonly deliveryAddress: Locator;
+    readonly billingAddress: Locator;
+    readonly reviewYourOrderHeading: Locator;
+    readonly orderTable: Locator;
     private readonly orderProducts: Locator;
-    private readonly commentTextArea: Locator;
-    private readonly placeOrderButton: Locator;
+    readonly commentTextArea: Locator;
+    readonly placeOrderButton: Locator;
     private readonly nameOnCard: Locator;
     private readonly cardNumber: Locator;
     private readonly cvvNumber: Locator;
-    private readonly ExpirationMonth: Locator;
-    private readonly ExpirationYear: Locator;
+    private readonly expirationMonthField: Locator;
+    private readonly expirationYearField: Locator;
     private readonly payAndConfirmOrderButton: Locator;
-    private readonly orderSuccessMessage: Locator;
+    readonly orderSuccessMessage: Locator;
     private readonly removeProductButton: Locator;
-    private readonly cartIsEmptyMessage : Locator;
-    private readonly cartProducts: Locator;
-    private readonly downloadInvoiceButton: Locator;
+    readonly cartIsEmptyMessage: Locator;
+    readonly cartProducts: Locator;
+    readonly downloadInvoiceButton: Locator;
     private readonly continueButton: Locator;
 
     constructor(page: Page) {
         this.page = page;
-        this.ProceedToCheckoutButton = page.getByText('Proceed To Checkout', { exact: true });
+        this.proceedToCheckoutButton = page.getByText('Proceed To Checkout', { exact: true });
         this.registerAndLoginLink = page.getByText('Register / Login', { exact: true });
 
         // Checkout Page
@@ -50,10 +50,10 @@ export class CartAndCheckOutPage {
         this.cvvNumber = page.getByRole('textbox', { name: 'ex. 311' });
 
         // Expiration Month
-        this.ExpirationMonth = page.getByRole('textbox', { name: 'MM' });
+        this.expirationMonthField = page.getByRole('textbox', { name: 'MM' });
 
         // Expiration Year
-        this.ExpirationYear = page.getByRole('textbox', { name: 'YYYY' });
+        this.expirationYearField = page.getByRole('textbox', { name: 'YYYY' });
 
         // Pay and Confirm Order Button
         this.payAndConfirmOrderButton = page.getByRole('button', { name: 'Pay and Confirm Order' });
@@ -71,41 +71,26 @@ export class CartAndCheckOutPage {
         this.continueButton = page.getByRole('link', { name: 'Continue' });
     }
 
-    async ClickOnProceedToCheckoutButton() {
-        await this.ProceedToCheckoutButton.click();
+    async clickOnProceedToCheckoutButton() {
+        await this.proceedToCheckoutButton.click();
     }
 
-    async ClickOnRegisterAndLoginLink() {
+    async clickOnRegisterAndLoginLink() {
         await this.registerAndLoginLink.click();
     }
 
     // Verify Address Details Heading
-    async GetAddressDetailsHeading(): Promise<Locator> {
-        return this.addressDetailsHeading;
-    }
 
     // Verify Delivery Address
-    async GetDeliveryAddress(): Promise<Locator> {
-        return this.deliveryAddress;
-    }
 
     // Verify Billing Address
-    async GetBillingAddress(): Promise<Locator> {
-        return this.billingAddress;
-    }
 
     // Verify Review Your Order Heading
-    async GetReviewYourOrderHeading(): Promise<Locator> {
-        return this.reviewYourOrderHeading;
-    }
 
     // Verify Order Table
-    async GetOrderTable(): Promise<Locator> {
-        return this.orderTable;
-    }
 
     // Verify Products exist in Order
-    async VerifyProductsPresentInOrder(): Promise<void> {
+    async verifyProductsPresentInOrder(): Promise<void> {
         const count = await this.orderProducts.count();
 
         if (count === 0) {
@@ -128,46 +113,40 @@ export class CartAndCheckOutPage {
     }
 
     // Get Comment Text Area
-    async GetCommentTextArea(): Promise<Locator> {
-        return this.commentTextArea;
-    }
 
     // Enter Comment
-    async EnterComment(comment: string): Promise<void> {
+    async enterComment(comment: string): Promise<void> {
         await this.commentTextArea.fill(comment);
     }
 
     // Get Place Order Button
-    async GetPlaceOrderButton(): Promise<Locator> {
-        return this.placeOrderButton;
-    }
 
     // Click Place Order
-    async ClickPlaceOrderButton(): Promise<void> {
+    async clickPlaceOrderButton(): Promise<void> {
         await this.placeOrderButton.click();
     }
 
-    async EnterNameOnCard(name: string): Promise<void> {
+    async enterNameOnCard(name: string): Promise<void> {
         await this.nameOnCard.fill(name);
     }
 
-    async EnterCardNumber(cardNumber: string): Promise<void> {
+    async enterCardNumber(cardNumber: string): Promise<void> {
         await this.cardNumber.fill(cardNumber);
     }
 
-    async EnterCVVNumber(cvvNumber: string): Promise<void> {
+    async enterCVVNumber(cvvNumber: string): Promise<void> {
         await this.cvvNumber.fill(cvvNumber);
     }
 
-    async EnterExpirationMonth(expirationMonth: string): Promise<void> {
-        await this.ExpirationMonth.fill(expirationMonth);
+    async enterExpirationMonth(expirationMonth: string): Promise<void> {
+        await this.expirationMonthField.fill(expirationMonth);
     }
 
-    async EnterExpirationYear(expirationYear: string): Promise<void> {
-        await this.ExpirationYear.fill(expirationYear);
+    async enterExpirationYear(expirationYear: string): Promise<void> {
+        await this.expirationYearField.fill(expirationYear);
     }
 
-    async ClickPayAndConfirmOrderButton(): Promise<void> {
+    async clickPayAndConfirmOrderButton(): Promise<void> {
         await this.payAndConfirmOrderButton.waitFor({
             state: "visible"
         });
@@ -177,32 +156,16 @@ export class CartAndCheckOutPage {
         await this.page.waitForLoadState("domcontentloaded");
     }
 
-    async GetOrderSuccessMessage(): Promise<Locator> {
-        return this.orderSuccessMessage;
-    }
-
-    async ClickRemoveProductButton(): Promise<void> {
+    async clickRemoveProductButton(): Promise<void> {
         await this.removeProductButton.click();
         await this.cartIsEmptyMessage.waitFor({ state: "visible" });
     }
 
-    async GetCartIsEmptyMessage(): Promise<Locator> {
-        return this.cartIsEmptyMessage;
-    }
-
-    async GetCartProducts(): Promise<Locator> {
-        return this.cartProducts;
-    }
-
-    async ClickDownloadInvoiceButton(): Promise<void> {
+    async clickDownloadInvoiceButton(): Promise<void> {
         await this.downloadInvoiceButton.click();
     }
 
-    async GetDownloadInvoiceButton(): Promise<Locator> {
-        return this.downloadInvoiceButton;
-    }
-
-    async ClickContinueButton(): Promise<void> {
+    async clickContinueButton(): Promise<void> {
         await this.continueButton.click();
     }
 }

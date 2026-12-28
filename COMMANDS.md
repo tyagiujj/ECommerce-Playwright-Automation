@@ -154,6 +154,23 @@ git branch -d feature/<topic>               # delete the merged local branch
 ```
 `-d` deletes only a branch that is already merged (safe). `-D` deletes it anyway (use with care).
 
+### Clean up old branches
+```
+git branch -a                                              # all branches: local and remote (remotes/origin/...)
+git branch -d feature/<topic>                              # delete a merged local branch
+git push origin --delete feature/<a> feature/<b>           # delete merged branches on GitHub
+git fetch --prune                                          # forget remote branches that no longer exist on GitHub
+gh pr merge 1 --squash --delete-branch                     # merge a PR and delete its branch in one step
+```
+**Why:** old branches make `git branch -a` noisy and it becomes hard to see which work is still open. Delete a branch once its PR is merged.
+
+### Windows cmd: multi-line commit message
+cmd has no multi-line strings, so write the message to a file and pass it with `-F`:
+```
+git commit -F commit-msg.txt
+```
+(PowerShell can use a here-string `@' ... '@`; Git Bash can use several `-m` flags or a heredoc.)
+
 ### Pull Request flow in detail
 ```
 git push -u origin feature/<topic>          # 1. send the branch to GitHub

@@ -7,24 +7,24 @@ test.beforeEach(async ({ page }) => {
 test("Verify Subscription in Cart page", async ({ page, homePage, commonActions, testConfig }) => {
 
     // Verify home page is visible
-    await expect(await homePage.verifyHomepageLogoIsVisible()).toBeVisible();
+    await expect(homePage.homepageLogo).toBeVisible();
 
     // Click on Cart button
-    await homePage.ClickOnCartButton();
+    await homePage.clickOnCartButton();
 
     // Scroll to Subscription section
-    await commonActions.ScrollToElement(await homePage.GetSubscriptionText());
+    await commonActions.scrollToElement(homePage.subscriptionText);
 
     // Verify Subscription heading is visible
-    await expect(await homePage.GetSubscriptionText()).toBeVisible();
+    await expect(homePage.subscriptionText).toBeVisible();
 
     // Enter the Email address for subscription
-    await homePage.EnterSubscriptionEmail(testConfig.emailaddress);
+    await homePage.enterSubscriptionEmail(testConfig.emailaddress);
 
     // Click on Subscribe button
-    await homePage.ClickOnSubscriptionArrowButton();
+    await homePage.clickOnSubscriptionArrowButton();
 
     // Verify Subscription success message is visible
-    await expect(await homePage.GetSubscriptionSuccessMessage()).toBeVisible();
+    await expect(homePage.subscriptionSuccessMessage).toBeVisible();
 
 });

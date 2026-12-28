@@ -7,24 +7,24 @@ test.beforeEach(async ({page})=>{
 test("Verify the login functionality with incorrect email and password" , async({ page, homePage, loginPage })=>{
 
     // 1. Verify that home page is visible successfully
-    await expect(await homePage.verifyHomepageLogoIsVisible()).toBeVisible();
+    await expect(homePage.homepageLogo).toBeVisible();
 
     // 2. Click on 'Signup / Login' button
     await homePage.clickOnSignupLoginButton();
     
     // 3. Verify 'Login to your account' is visible
-    await expect(await homePage.GetLoginToYourAccountText()).toBeVisible();
+    await expect(homePage.loginToYourAccountText).toBeVisible();
     
     // 4. Enter the incorrect email address and password
-    await homePage.EnterLoginEmail("Test@56799gmail.com");
-    await homePage.EnterLoginPassword("Test@12347");
+    await homePage.enterLoginEmail("Test@56799gmail.com");
+    await homePage.enterLoginPassword("Test@12347");
     
     // 5. Click the Login button
-    await expect(await homePage.GetLoginButton()).toBeVisible();
-    await expect(await homePage.GetLoginButton()).toBeEnabled();
-    await homePage.ClickOnLoginButton();
+    await expect(homePage.loginButton).toBeVisible();
+    await expect(homePage.loginButton).toBeEnabled();
+    await homePage.clickOnLoginButton();
     await page.waitForTimeout(2000);
     
     // 6. Verify 'Your email or password is incorrect!' is visible
-    await expect(await loginPage.GetYouremailorpasswordisincorrectText()).toBeVisible();
+    await expect(loginPage.incorrectCredentialsText).toBeVisible();
 })

@@ -7,27 +7,27 @@ test.beforeEach(async ({ page }) => {
 test("View Category Products", async ({ page, homePage, productPage, categoryPage }) => {
 
     // Verify home page is visible
-    await expect(await homePage.verifyHomepageLogoIsVisible()).toBeVisible();
+    await expect(homePage.homepageLogo).toBeVisible();
 
     // Verify category text is visible
-    await expect(await categoryPage.getCategoryText()).toBeVisible();
+    await expect(categoryPage.categoryText).toBeVisible();
 
     // Click on Women category
-    await categoryPage.ClickOnWomenCategory();
+    await categoryPage.clickOnWomenCategory();
 
     // Click on Dress category
-    await categoryPage.ClickOnDressCategory();
+    await categoryPage.clickOnDressCategory();
 
     // Verify Women Dress Products page is displayed
-    await expect(await categoryPage.GetWomenDressProductsText()).toBeVisible();
+    await expect(categoryPage.womenDressProductsText).toBeVisible();
 
     // Click on Men category
-    await categoryPage.ClickOnMenCategory();
+    await categoryPage.clickOnMenCategory();
 
     // Click on Tshirts category
-    await categoryPage.ClickOnTshirtsCategory();
+    await categoryPage.clickOnTshirtsCategory();
 
     // Verify Men Tshirts Products page is displayed
-    await expect(await categoryPage.GetMenTshirtsProductsText()).toBeVisible();
+    await expect(categoryPage.menTshirtsProductsText).toBeVisible();
 
 });

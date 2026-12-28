@@ -3,25 +3,25 @@ import { Page, Locator } from "@playwright/test";
 export class HomePage {
     private readonly page: Page;
     private readonly signupLoginButton: Locator;
-    private readonly homepageLogo: Locator;
-    private readonly newUserSignupText: Locator;
+    readonly homepageLogo: Locator;
+    readonly newUserSignupText: Locator;
     private readonly nameInputField: Locator;
     private readonly emailInputField: Locator;
-    private readonly signupButton: Locator;
-    private readonly logintoYourAccountText: Locator;
+    readonly signupButton: Locator;
+    readonly loginToYourAccountText: Locator;
     private readonly loginemailField: Locator;
     private readonly loginpasswordField: Locator;
-    private readonly loginButton: Locator;
+    readonly loginButton: Locator;
     private readonly productButton: Locator;
-    private readonly subscriptionText: Locator;
+    readonly subscriptionText: Locator;
     private readonly subscriptionEmailField: Locator;
     private readonly subscriptionArrowButton: Locator;
-    private readonly subscriptionSuccessMessage : Locator;
+    readonly subscriptionSuccessMessage: Locator;
     private readonly cartButton : Locator;
-    private readonly recommendedItemsText: Locator;
+    readonly recommendedItemsText: Locator;
     private readonly recommendedAddToCartButton: Locator;
     private readonly scrollUpButton: Locator;
-    private readonly fullFledgedPracticeText: Locator;
+    readonly fullFledgedPracticeText: Locator;
 
     constructor(page: Page) {
         this.page = page;
@@ -31,7 +31,7 @@ export class HomePage {
         this.nameInputField = page.getByPlaceholder('Name');
         this.emailInputField = page.locator("//input[@data-qa='signup-email']");
         this.signupButton = page.getByRole('button', { name: 'Signup' });
-        this.logintoYourAccountText = page.getByRole('heading', { name: 'Login to your account' });
+        this.loginToYourAccountText = page.getByRole('heading', { name: 'Login to your account' });
         this.loginemailField = page.locator('form').locator('input').nth(1);
         this.loginpasswordField = page.getByRole('textbox', { name: 'Password' });
         this.loginButton = page.getByRole('button', { name: 'Login' });
@@ -51,14 +51,6 @@ export class HomePage {
         await this.signupLoginButton.click();
     }
 
-    async verifyHomepageLogoIsVisible(): Promise<Locator> {
-        return this.homepageLogo;
-    }
-
-    async verifyNewUserSignupTextIsVisible(): Promise<Locator> {
-        return this.newUserSignupText;
-    }
-
     async enterName(name: string) {
         await this.nameInputField.fill(name);
     }
@@ -67,35 +59,23 @@ export class HomePage {
         await this.emailInputField.fill(email);
     }
 
-    async GetSignupButton(): Promise<Locator> {
-        return this.signupButton;
-    }
-
     async clickOnSignupButton() {
         await this.signupButton.click();
     }
 
-    async GetLoginToYourAccountText(): Promise<Locator> {
-        return this.logintoYourAccountText;
-    }
-
-    async EnterLoginEmail(email: string) {
+    async enterLoginEmail(email: string) {
         await this.loginemailField.fill(email);
     }
 
-    async EnterLoginPassword(password: string) {
+    async enterLoginPassword(password: string) {
         await this.loginpasswordField.fill(password);
     }
 
-    async GetLoginButton(): Promise<Locator> {
-        return this.loginButton;
-    }
-
-    async ClickOnLoginButton() {
+    async clickOnLoginButton() {
         await this.loginButton.click();
     }
 
-    async ClickOnProductButton() {
+    async clickOnProductButton() {
         await this.productButton.click();
         await this.page.waitForLoadState('domcontentloaded');
 
@@ -104,51 +84,34 @@ export class HomePage {
         }
     }
 
-    async GetSubscriptionText(): Promise<Locator> {
-        return this.subscriptionText;
-    }
-
-    async EnterSubscriptionEmail(email:string){
+    async enterSubscriptionEmail(email:string){
         await this.subscriptionEmailField.fill(email);
     }
 
-    async ClickOnSubscriptionArrowButton(){
+    async clickOnSubscriptionArrowButton(){
         await this.subscriptionArrowButton.click();
     }
-    async GetSubscriptionSuccessMessage(): Promise<Locator> {
-        return this.subscriptionSuccessMessage;
-    }
-    async ClickOnCartButton(){
+    async clickOnCartButton(){
         await this.cartButton.click();
         // Wait for the cart page "load" event, so cart.js has attached its click handlers
         await this.page.waitForURL('**/view_cart');
     }
 
-    async GetRecommendedItemsText(): Promise<Locator> {
-        return this.recommendedItemsText;
-    }
-
-    async ClickRecommendedAddToCartButton(): Promise<void> {
+    async clickRecommendedAddToCartButton(): Promise<void> {
         await this.recommendedAddToCartButton.click();
     }
 
-    async ScrollToBottom(): Promise<void> {
+    async scrollToBottom(): Promise<void> {
         await this.page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     }
 
-    async ClickScrollUpButton(): Promise<void> {
+    async clickScrollUpButton(): Promise<void> {
         await this.scrollUpButton.click();
         await this.page.waitForFunction(() => window.scrollY === 0);
     }
 
-    async ScrollToTop(): Promise<void> {
+    async scrollToTop(): Promise<void> {
         await this.page.evaluate(() => window.scrollTo(0, 0));
         await this.page.waitForFunction(() => window.scrollY === 0);
     }
-
-    async GetFullFledgedPracticeText(): Promise<Locator> {
-        return this.fullFledgedPracticeText;
-    }
-
-   
 }

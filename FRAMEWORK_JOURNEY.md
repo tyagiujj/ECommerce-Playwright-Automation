@@ -11,7 +11,7 @@ Each day records **what** changed, **why** it matters in real projects, and **wh
 |---|------|--------|
 | 1 | Foundation: environment config (`.env`), no hard-coded secrets, npm scripts, `tsconfig.json` | ✅ Done (tsconfig, aliases, npm scripts, `.env`, CI with GitHub Secrets) |
 | 2 | Custom fixtures: inject page objects into tests (remove repeated `beforeEach` setup) | ✅ Done (ad-blocking fixture, page-object fixtures, `testConfig` fixture, `baseURL`) |
-| 3 | Page Object cleanup: naming conventions, `readonly` locators, no `async` getters for locators, no `force: true` | 🟡 In progress (`readonly` locators and no `force: true`/workarounds done; naming and `async` getters next) |
+| 3 | Page Object cleanup: naming conventions, `readonly` locators, no `async` getters for locators, no `force: true` | ✅ Done (`readonly` locators, no `force: true`/workarounds, locators as `readonly` properties instead of `async` getters, `camelCase` methods) |
 | 4 | Reusable business flows (e.g. register user), plus API-based setup for speed | ⬜ |
 | 5 | Remove hard waits (`waitForTimeout`) and use web-first assertions | ⬜ |
 | 6 | Test data management: JSON/data files, typed models, faker builders | ⬜ |
@@ -759,3 +759,143 @@ Before `click()`, Playwright waits until the element is:
 - Step 3 continues: consistent method names (`clickOnSignupLoginButton` vs `ClickOnLoginButton` → one style), and remove `async` getters that only return a locator (`async GetTestCasesLink() { return this.testCasesLink; }`).
 - Step 5: investigate the flaky `SearchProductsAndVerifyCartAfterLogin`.
 - Clean up old branches: local `feature/page-object-fixtures`, `feature/baseurl-config-fixture` and their remote copies.
+
+### CI result for Day 6 (PR #1, my first Pull Request)
+- **Attempt 1 (run 52066009400): 26 of 26 failed in 14 min.** Every test stopped at the first step: `getByRole('link', { name: 'Home' })` not found. The screenshot was a blank white page.
+- The trace showed the real cause: `GET https://automationexercise.com/ → 403`, `server=cloudflare`, empty body. The site's bot protection blocked the GitHub runner (a data-centre IP). From my machine the site returned `200` at the same time.
+- **Attempt 2 (`gh run rerun`): ✅ green, 25 passed, 1 flaky (`RegisterUserWithExistingEmail`, the first test, same "Home not found" symptom, passed on retry), 2.6 min.** I merged PR #1 with a squash merge.
+- **After the merge, the `main` run (52068804265, commit e89afb8) failed 26 of 26 again.** This time the site answered `200`, but with a 7.7 KB page titled `One moment, please...` (Cloudflare's bot check) instead of the real 50 KB home page.
+- Conclusion: CI from GitHub-hosted runners is blocked from time to time by the site, which is outside our control. We do not try to bypass Cloudflare. Plan: a fail-fast health check before the suite, and possibly a self-hosted runner.
+
+**What I learned**
+- When **all** tests fail on the **same first step**, suspect the environment before the code.
+- The trace's network tab shows status code, server and body size: `403` or a tiny page with a "One moment" title explains the failure in seconds.
+- A squash merge does not change code, so a red run right after a green PR points to the environment.
+
+---
+
+## Day 7: 2026-12-28, method naming + locators as `readonly` properties (Step 3, Parts 3.3 and 3.4)
+
+Branch: `feature/page-object-naming`. Cleaned up old branches first: `git branch -d feature/baseurl-config-fixture` locally and `git push origin --delete ...` for the merged remote branches.
+
+### Opening quiz (Day 6 recall)
+I asked Claude to give the answers again (second time in a row). Agreed: I will answer at least one question in my own words every session.
+
+| Question | Answer |
+|---|---|
+| `private` vs `readonly` | `private` = only the class can use the field; `readonly` = assigned once (constructor), never replaced |
+| What does `force: true` skip? | The actionability checks: visible, stable, receives events, enabled |
+| False positive | A test that passes while the feature is broken (scroll-up: `force: true` + JavaScript scroll) |
+| How did we know the red CI was not our code? | All 26 failed on the first step, blank screenshot, trace showed Cloudflare `403` / bot page, site was `200` locally |
+| Two tests ask for `homePage`: same object? | No, the fixture runs again for every test, so each gets its own `new HomePage(page)` |
+
+---
+
+### Part 3.4: remove `async` getters, expose locators as `readonly` properties
+
+**Problem (before)**
+71 methods only returned a locator, and were marked `async`:
+```ts
+private readonly testCasesText: Locator;
+
+async GetTestCasesText() {
+    return this.testCasesText;
+}
+
+// in the test: two awaits
+await expect(await testCasesPage.GetTestCasesText()).toBeVisible();
+```
+- Creating or returning a locator does **not** touch the browser, so `async` and the inner `await` do nothing.
+- Three extra lines per locator, and some names were misleading: `verifyHomepageLogoIsVisible()` did not verify anything, it only returned the logo locator.
+
+**What changed**
+```ts
+readonly testCasesText: Locator;          // `private` removed, `readonly` kept
+
+// in the test: one await, on the real browser work
+await expect(testCasesPage.testCasesText).toBeVisible();
+```
+- Locators that tests assert on are now `readonly` (public) properties. Locators used only inside the class stay `private readonly`.
+- Actions stay methods (`clickOnTestCasesLink()`, `enterLoginEmail(email)`), because they contain steps and waits.
+- Methods with parameters or logic that return something (for example `getBrandProductsText(brandName)`, `getAllProductNames()`) stay methods.
+
+**Concept: a locator is only an address**
+- `page.getByRole('heading', { name: 'Test Cases' })` just describes **where** to look. Nothing is searched yet.
+- The browser is searched only when an action or assertion uses it: `await expect(locator).toBeVisible()`, `await locator.click()`. That is where `await` belongs.
+- `await` on a value that is not a Promise is allowed and simply returns the value. That is why the old code worked and why the type check does not complain about a useless `await`.
+
+**Why public `readonly` and not a getter method?**
+- It is the pattern in Playwright's own Page Object Model documentation.
+- `readonly` still protects the locator: a test can **use** it but cannot **replace** it (`homePage.loginButton = ...` is a compile error).
+- Less code: 71 methods (about 280 lines) removed.
+- Trade-off: tests can now see locators directly. That is fine for assertions; actions should still go through methods, so the "how" of a step stays in the page object.
+
+---
+
+### Part 3.3: one naming convention
+
+**Problem (before)**: 152 methods were `PascalCase` (`ClickOnLoginButton`), 8 were `camelCase` (`clickOnSignupLoginButton`), and some names had typos.
+
+**Rule (TypeScript / JavaScript convention)**
+| Kind | Style | Example |
+|---|---|---|
+| Class, type, interface | `PascalCase` | `HomePage`, `PageFixtures` |
+| Method, function, variable, property | `camelCase` | `clickOnLoginButton()`, `loginButton` |
+| Constant that never changes (optional) | `UPPER_SNAKE_CASE` | `MAX_RETRIES` |
+
+**What changed**
+- 84 methods renamed to `camelCase` (including `CommonActions.scrollToElement`).
+- Typos fixed: `EnterPaasword` → `enterPassword`, `ClickonContactUsLink` → `clickOnContactUsLink`, `ClickMrTitleradioButton` → `clickMrTitleRadioButton`.
+- 17 fields renamed: `YouremailorpasswordisincorrectText` → `incorrectCredentialsText`, `loggedinaUsernameText` → `loggedInUsernameText`, `enteraccoutinformationText` → `enterAccountInformationText`, `EmailAddressalreadyexistText` → `emailAlreadyExistsText`, `LogoutButton` → `logoutButton`, `PasswordTextField` → `passwordTextField`, `DOBDay/Month/Year` → `dobDay/Month/Year`, `uploadfile` → `uploadFileInput`, and others.
+
+**Why it matters**
+- One convention = code is predictable: you can guess a method's name without opening the file.
+- PascalCase on methods makes them look like classes; reviewers flag it at once.
+- A clear name is documentation: `incorrectCredentialsText` says what it is; `YouremailorpasswordisincorrectText` is hard to read.
+
+---
+
+### Part 3.2 follow-up: one more false positive removed
+`clickOnTestCasesLink()` had the same fallback pattern as the category menu on Day 6:
+```ts
+// Before
+await this.testCasesLink.click();
+await this.page.waitForLoadState('domcontentloaded');
+if (!this.page.url().includes('/test_cases')) {
+    await this.page.goto('/test_cases');    // link broken? open the URL anyway
+}
+
+// After
+await this.testCasesLink.click();
+await this.page.waitForURL('**/test_cases');   // the click must open the page
+```
+
+### Who did what
+- **I** migrated the first file by hand: `testCasespage.ts` + `VerifyTestCasesPage.spec.ts` (removed both getters, made the locators public `readonly`, renamed the method, removed the inner `await`s), and rewrote `clickOnTestCasesLink()` without the fallback.
+- Review caught leftovers in my first tries: the method rename was forgotten once, inner `await` remained on two lines, a stray empty `{ }` block from the old `if` stayed behind, and some whitespace. All compiled and passed, so only reading the diff found them.
+- **Claude** ran a codemod for the other 7 page objects, `utils/commonActions.ts` and 26 test files, using a per-fixture map (`homePage` → `HomePage`, ...) so each call was renamed for the right class.
+
+### Verification
+- `npm run typecheck` → no errors. Any call to an old name would fail here.
+- Search: no `PascalCase` method declarations or calls left in `pages/`, `utils/`, `tests/`, `fixtures/`; no `await` on a property.
+- `VerifyTestCasesPage` with `--retries=0` → passed after each of my edits.
+- Full suite with `--retries=0`, run twice:
+  - Run 1: **24 passed, 2 failed** (`RegisterUser`, `VerifyAddressDetailsInCheckoutPage`), 5.9 min.
+  - Run 2: **24 passed, 2 failed** (`DownloadInvoiceAfterPurchaseOrder`, `PlaceOrderBeforeRegisterCheckout`: 90 s test timeout while waiting for an element), 6.9 min.
+  - All 4 failed tests **passed when run alone** (about 15&ndash;17 s each).
+  - Different tests failed in each run, all long sign-up flows, and the suite was slower than yesterday (4.0 min). The change only renames code and removes useless `await`s, so it cannot slow a test down. Most likely the site slows down after many sign-ups in a row. Not compared against a run of `main` today; to be investigated in Step 5 (flaky tests).
+- Size: 35 files changed, about 940 lines removed and 650 added (page objects alone: 486 removed, 199 added).
+
+### What I learned
+- A locator is an address, not an action: no `async`/`await` to create or return it.
+- `PascalCase` for classes, `camelCase` for methods and properties.
+- Type check passing ≠ code clean: a useless `await`, an empty `{ }` block and a forgotten rename all compiled. Read the diff before committing.
+- Formatting by hand is slow and error-prone; Step 8 adds Prettier to do it automatically.
+
+### Step 3 is done ✅
+`readonly` locators, no `force: true`/`dispatchEvent`/fallback workarounds, no `async` getters, one naming convention.
+
+### Next
+- Commit, push, Pull Request #2, check CI (expect the Cloudflare problem may return).
+- Dec 29: fail-fast health check before the suite (Cloudflare `403` / bot page).
+- Step 5 candidates noted today: `page.waitForTimeout(2000)` in `LogOutUser.spec.ts`, slow/flaky sign-up flows in the full suite.

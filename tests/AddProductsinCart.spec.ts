@@ -7,34 +7,34 @@ test.beforeEach(async ({ page }) => {
 test("Verify Add Product in Cart", async ({ page, homePage, productPage }) => {
 
     // Verify home page is visible
-    await expect(await homePage.verifyHomepageLogoIsVisible()).toBeVisible();
+    await expect(homePage.homepageLogo).toBeVisible();
 
     // Click on Product button
-    await homePage.ClickOnProductButton();
+    await homePage.clickOnProductButton();
 
     // Verify Product page is visible
-    await expect(await productPage.GetAllProductText()).toBeVisible();
+    await expect(productPage.allProductText).toBeVisible();
 
     // Hover on first product
-    await productPage.HoverOnFirstProduct();
+    await productPage.hoverOnFirstProduct();
 
     // Click Add To Cart of first product
-    await productPage.ClickFirstProductAddToCartButton();
+    await productPage.clickFirstProductAddToCartButton();
 
     // Click Continue Shopping
-    await productPage.ClickOnContinueShoppingButton();
+    await productPage.clickOnContinueShoppingButton();
 
     // Hover on second product
-    await productPage.HoverOnSecondProduct();
+    await productPage.hoverOnSecondProduct();
 
     // Click Add To Cart of second product
-    await productPage.ClickSecondProductAddToCartButton();
+    await productPage.clickSecondProductAddToCartButton();
 
     //Click on View Cart Button
-    await productPage.ClickOnViewCartButton();
+    await productPage.clickOnViewCartButton();
 
     // Verify Products Added in Cart
-    await productPage.VerifyProductsAddedInCart();
+    await productPage.verifyProductsAddedInCart();
 
     await page.waitForTimeout(5000);
 

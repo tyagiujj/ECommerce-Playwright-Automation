@@ -2,41 +2,41 @@ import { Page, Locator } from '@playwright/test';
 
 export class ProductPage {
     private readonly page: Page;
-    private readonly allProductText: Locator;
-    private readonly productList: Locator;
+    readonly allProductText: Locator;
+    readonly productList: Locator;
     private readonly viewProductFirstButton: Locator;
-    private readonly productName: Locator;
-    private readonly category: Locator;
-    private readonly price: Locator;
-    private readonly availability: Locator;
-    private readonly condition: Locator;
-    private readonly brand: Locator;
+    readonly productName: Locator;
+    readonly category: Locator;
+    readonly price: Locator;
+    readonly availability: Locator;
+    readonly condition: Locator;
+    readonly brand: Locator;
     private readonly productNames: Locator;
     private readonly searchInputField: Locator;
     private readonly searchButton: Locator;
-    private readonly searchedProductText: Locator;
-    private readonly searchedProductsList: Locator;
-    private readonly continueShoppingButton : Locator;   
+    readonly searchedProductText: Locator;
+    readonly searchedProductsList: Locator;
+    private readonly continueShoppingButton : Locator;
     private readonly secondProduct: Locator;
-    private readonly secondProductAddToCartButton: Locator;
+    readonly secondProductAddToCartButton: Locator;
     private readonly countineshoppingviewCartButton : Locator;
-    private readonly cartProducts: Locator;
+    readonly cartProducts: Locator;
     private readonly cartProductPrice: Locator;
     private readonly cartProductQuantity: Locator;
     private readonly cartProductTotalPrice: Locator;
-    private readonly productQuantityField: Locator;
-    private readonly productDetailsAddToCartButton: Locator;
-    private readonly viewProductPagePrice: Locator;
+    readonly productQuantityField: Locator;
+    readonly productDetailsAddToCartButton: Locator;
+    readonly viewProductPagePrice: Locator;
     private readonly cartFirstProductQuantity: Locator;
     private readonly reviewNameField: Locator;
     private readonly reviewEmailField: Locator;
     private readonly reviewTextArea: Locator;
     private readonly reviewSubmitButton: Locator;
-    private readonly reviewSuccessMessage: Locator;
+    readonly reviewSuccessMessage: Locator;
 
   // First Product
 private readonly firstProduct: Locator;
-private readonly firstProductAddToCartButton: Locator;
+readonly firstProductAddToCartButton: Locator;
 
     constructor(page: Page) {
         this.page = page;
@@ -104,16 +104,7 @@ this.reviewSubmitButton = page.locator('#button-review');
 this.reviewSuccessMessage = page.getByText('Thank you for your review.', { exact: true });
 }
 
-
-    async GetAllProductText(): Promise<Locator> {
-        return this.allProductText;
-    }
-
-    async GetProductList(): Promise<Locator> {
-        return this.productList;
-    }
-
-    async ClickViewProductFirstButton(): Promise<void> {
+    async clickViewProductFirstButton(): Promise<void> {
         await this.viewProductFirstButton.click();
         await this.page.waitForLoadState('domcontentloaded');
 
@@ -122,31 +113,7 @@ this.reviewSuccessMessage = page.getByText('Thank you for your review.', { exact
         }
     }
 
-    async GetProductName(): Promise<Locator> {
-        return this.productName;
-    }
-
-    async GetCategory(): Promise<Locator> {
-        return this.category;
-    }
-
-    async GetPrice(): Promise<Locator> {
-        return this.price;
-    }
-
-    async GetAvailability(): Promise<Locator> {
-        return this.availability;
-    }
-
-    async GetCondition(): Promise<Locator> {
-        return this.condition;
-    }
-
-    async GetBrand(): Promise<Locator> {
-        return this.brand;
-    }
-
-    async PrintAllProductNames(): Promise<void> {
+    async printAllProductNames(): Promise<void> {
         const count = await this.productNames.count();
 
         console.log("\n======================================");
@@ -161,7 +128,7 @@ this.reviewSuccessMessage = page.getByText('Thank you for your review.', { exact
         console.log("======================================\n");
     }
 
-    async GetAllProductNames(): Promise<string[]> {
+    async getAllProductNames(): Promise<string[]> {
         const names: string[] = [];
 
         const count = await this.productNames.count();
@@ -174,20 +141,12 @@ this.reviewSuccessMessage = page.getByText('Thank you for your review.', { exact
         return names;
     }
 
-    async SearchProduct(productName: string): Promise<void> {
+    async searchProduct(productName: string): Promise<void> {
         await this.searchInputField.fill(productName);
         await this.searchButton.click();
     }
 
-    async GetSearchedProductText(): Promise<Locator> {
-        return this.searchedProductText;
-    }
-
-    async GetSearchedProductsList(): Promise<Locator> {
-        return this.searchedProductsList;
-    }
-
-    async VerifyAllSearchedProductsAreVisible(): Promise<void> {
+    async verifyAllSearchedProductsAreVisible(): Promise<void> {
         const count = await this.searchedProductsList.count();
 
         console.log(`Total searched products found: ${count}`);
@@ -199,50 +158,44 @@ this.reviewSuccessMessage = page.getByText('Thank you for your review.', { exact
     }
 
   // Hover on First Product
-async HoverOnFirstProduct(): Promise<void> {
+async hoverOnFirstProduct(): Promise<void> {
     await this.firstProduct.hover();
     await this.page.waitForTimeout(1000);
 }
 
 // Get First Product Add To Cart Button
-async GetFirstProductAddToCartButton(): Promise<Locator> {
-    return this.firstProductAddToCartButton;
-}
 
 // Click First Product Add To Cart
-async ClickFirstProductAddToCartButton(): Promise<void> {
+async clickFirstProductAddToCartButton(): Promise<void> {
     await this.firstProductAddToCartButton.scrollIntoViewIfNeeded();
     await this.firstProductAddToCartButton.click();
 }
 
 //Click on Continue Shopping Button
-async ClickOnContinueShoppingButton(): Promise<void>{
+async clickOnContinueShoppingButton(): Promise<void>{
     await this.continueShoppingButton.click();
 }
 // Hover on Second Product
-async HoverOnSecondProduct(): Promise<void> {
+async hoverOnSecondProduct(): Promise<void> {
     await this.secondProduct.hover();
     await this.page.waitForTimeout(1000);
 }
 
 // Get Second Product Add To Cart Button
-async GetSecondProductAddToCartButton(): Promise<Locator> {
-    return this.secondProductAddToCartButton;
-}
 
 // Click Second Product Add To Cart
-async ClickSecondProductAddToCartButton(): Promise<void> {
+async clickSecondProductAddToCartButton(): Promise<void> {
     await this.secondProductAddToCartButton.scrollIntoViewIfNeeded();
     await this.secondProductAddToCartButton.click();
 }
- 
+
 // Click on View Cart Button
-async ClickOnViewCartButton(): Promise<void>{
+async clickOnViewCartButton(): Promise<void>{
     await this.countineshoppingviewCartButton.click();
     // Wait for the cart page "load" event, so cart.js has attached its click handlers
     await this.page.waitForURL('**/view_cart');
 }
-async VerifyProductsAddedInCart(): Promise<void> {
+async verifyProductsAddedInCart(): Promise<void> {
 
     const count = await this.cartProducts.count();
 
@@ -271,65 +224,48 @@ async VerifyProductsAddedInCart(): Promise<void> {
     }
 }
 // Get Quantity Input Field
-async GetProductQuantityField(): Promise<Locator> {
-    return this.productQuantityField;
-}
 
 // Enter Product Quantity
-async EnterProductQuantity(quantity: string): Promise<void> {
+async enterProductQuantity(quantity: string): Promise<void> {
     await this.productQuantityField.clear();
     await this.productQuantityField.fill(quantity);
 }
 
 // Get Add To Cart Button on Product Details Page
-async GetProductDetailsAddToCartButton(): Promise<Locator> {
-    return this.productDetailsAddToCartButton;
-}
 
 // Click Add To Cart Button on Product Details Page
-async ClickProductDetailsAddToCartButton(): Promise<void> {
+async clickProductDetailsAddToCartButton(): Promise<void> {
     await this.productDetailsAddToCartButton.click();
 }
 
 // Get Product Price on Details Page
-async GetViewProductPagePrice(): Promise<Locator> {
-    return this.viewProductPagePrice;
-}
 // Get Quantity of First Product from Cart
-async GetFirstProductCartQuantity(): Promise<number> {
+async getFirstProductCartQuantity(): Promise<number> {
 
     const quantityText = await this.cartProductQuantity.first().textContent();
 
     return Number(quantityText?.trim());
 }
 
-async AddFirstSearchedProductToCart(): Promise<void> {
+async addFirstSearchedProductToCart(): Promise<void> {
     const addToCartButton = this.searchedProductsList.first().locator('.productinfo .add-to-cart');
     await addToCartButton.scrollIntoViewIfNeeded();
     await addToCartButton.click();
 }
 
-async GetCartProducts(): Promise<Locator> {
-    return this.cartProducts;
-}
-
-async EnterReviewName(name: string): Promise<void> {
+async enterReviewName(name: string): Promise<void> {
     await this.reviewNameField.fill(name);
 }
 
-async EnterReviewEmail(email: string): Promise<void> {
+async enterReviewEmail(email: string): Promise<void> {
     await this.reviewEmailField.fill(email);
 }
 
-async EnterReviewMessage(message: string): Promise<void> {
+async enterReviewMessage(message: string): Promise<void> {
     await this.reviewTextArea.fill(message);
 }
 
-async ClickReviewSubmitButton(): Promise<void> {
+async clickReviewSubmitButton(): Promise<void> {
     await this.reviewSubmitButton.click();
-}
-
-async GetReviewSuccessMessage(): Promise<Locator> {
-    return this.reviewSuccessMessage;
 }
 }
